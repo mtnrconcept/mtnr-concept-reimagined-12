@@ -1,74 +1,45 @@
-
-import ParallaxBackground from "@/components/ParallaxBackground";
-import { useState } from "react";
-import { toast } from "sonner";
-import { PageSplashes } from "@/components/effects/PageSplashes";
-import NeonText from "@/components/effects/NeonText";
-import ElectricParticles from "@/components/effects/ElectricParticles";
+import { useState, useEffect } from "react";
+import type { FormEvent } from "react";
+import { ArrowUpRight } from "lucide-react";
+import Footer from "@/components/Footer";
+import { StudioPageIntro } from "@/components/StudioEditorial";
+import { studioEmail } from "@/lib/studio-brand";
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
-  const [success, setSuccess] = useState(false);
-
-  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  }
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    // Simul: envoi, toast
-    setSuccess(true);
-    toast("Message reçu, la Cave va répondre !", { duration: 2400 });
-    setForm({ name: "", email: "", message: "" });
+  const [draftOpened, setDraftOpened] = useState(false);
+  useEffect(() => { window.scrollTo(0, 0); }, []);
+  function openDraft(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const subject = encodeURIComponent("Contact MTNR Studio");
+    const body = encodeURIComponent(`Nom / crew : ${form.get("name")}\nEmail : ${form.get("email")}\n\n${form.get("message")}`);
+    setDraftOpened(true);
+    window.location.href = `mailto:${studioEmail}?subject=${subject}&body=${body}`;
   }
 
-  return (
-    <ParallaxBackground>
-      <PageSplashes pageVariant="contact" />
-      
-      <div className="relative z-10 min-h-screen">
-        <div className="min-h-screen pt-24 xs:pt-28 md:pt-36 px-2 xs:px-6 flex flex-col items-center font-grunge section-content">
-          <div className="relative">
-            <NeonText text="Contact" className="text-2xl xs:text-4xl md:text-6xl mb-4 uppercase text-center" color="yellow" flicker={true} />
-            <ElectricParticles targetSelector=".neon-text" color="#ffdd00" quantity={12} />
-          </div>
-          <p className="text-base xs:text-lg text-gray-100 mb-6 text-center font-grunge max-w-md">
-            Balance un coucou, une question, une collab'.<br />MTNR répond toujours à la vibe.
-          </p>
-          <form
-            onSubmit={handleSubmit}
-            className="w-full max-w-lg bg-black/90 grunge-border paper-texture rounded-2xl px-4 xs:px-8 py-8 shadow-2xl flex flex-col gap-7"
-          >
-            <div>
-              <label className="font-grunge text-yellow-400 font-extrabold">Nom / Crew</label>
-              <input type="text" name="name" required autoComplete="off"
-                value={form.name} onChange={handleChange}
-                className="w-full mt-2 border-b-2 border-yellow-400 px-2 py-2 bg-transparent font-grunge text-white outline-none focus:border-primary transition" />
-            </div>
-            <div>
-              <label className="font-grunge text-yellow-400 font-extrabold">Email</label>
-              <input type="email" name="email" required autoComplete="off"
-                value={form.email} onChange={handleChange}
-                className="w-full mt-2 border-b-2 border-yellow-400 px-2 py-2 bg-transparent font-grunge text-white outline-none focus:border-primary transition" />
-            </div>
-            <div>
-              <label className="font-grunge text-yellow-400 font-extrabold">Message</label>
-              <textarea name="message" rows={4} required
-                value={form.message} onChange={handleChange}
-                className="w-full mt-2 border-b-2 border-yellow-400 px-2 py-2 bg-transparent font-grunge text-white outline-none focus:border-primary transition"></textarea>
-            </div>
-            <button type="submit" className="w-full mt-2 font-grunge font-black bg-yellow-400 text-black rounded-full px-6 py-3 shadow hover:bg-yellow-200 hover:text-gray-900 transition-all duration-200 uppercase text-lg tracking-wider">
-              Envoyer
-            </button>
-            {success && (
-              <div className="mt-2 text-green-400 text-center font-grunge animate-wiggle">Message envoyé !</div>
-            )}
-          </form>
-          <div className="mt-10 font-grunge text-center text-gray-200/80 text-base xs:text-lg">
-            <div className="mb-3">Email : <a href="mailto:contact@mtnrconcept.fr" className="underline text-primary">contact@mtnrconcept.fr</a></div>
-            <div className="mb-3">Instagram : <a href="https://www.instagram.com/" target="_blank" className="underline text-yellow-400">@mtnr_concept</a></div>
-          </div>
-        </div>
+  return <div className="studio-site studio-inner">
+    <main id="main-content" tabIndex={-1}>
+      <StudioPageIntro number="03" label="La Cave / Contact" title="On se parle ?" image="/media/cave-spiral.webp">
+        <p>Un morceau à finir, une session en tête ou une idée de collaboration ? Écris-nous.</p>
+      </StudioPageIntro>
+      <div className="studio-width studio-inner__body studio-form-layout">
+        <aside aria-label="Coordonnées">
+          <p className="studio-kicker"><span>●</span> MTNR Studio</p>
+          <h2 className="studio-subhead">Ligne directe.</h2>
+          <p>Tu peux aussi nous écrire directement, sans passer par le formulaire.</p>
+          <a className="studio-contact-inline" href={`mailto:${studioEmail}`}>{studioEmail}</a>
+        </aside>
+        <form className="studio-panel studio-contact-form" onSubmit={openDraft} aria-describedby="contact-draft-note">
+          <h2 className="studio-subhead">Ton message.</h2>
+          <label htmlFor="contact-name">Nom / crew<input type="text" id="contact-name" name="name" autoComplete="name" required maxLength={120} /></label>
+          <label htmlFor="contact-email">Adresse e-mail<input type="email" id="contact-email" name="email" autoComplete="email" required maxLength={254} /></label>
+          <label htmlFor="contact-message">Message<textarea id="contact-message" name="message" rows={6} required maxLength={1500} /></label>
+          <p id="contact-draft-note" className="studio-form-note">Ce formulaire prépare un brouillon. Tu pourras le relire et l’envoyer depuis ton application e-mail.</p>
+          <button type="submit" className="studio-button studio-button--primary">Ouvrir mon application e-mail <ArrowUpRight size={18} aria-hidden="true" /></button>
+          {draftOpened && <p className="studio-form-note" role="status">Aucun message n’a été envoyé par le site. Si l’application ne s’ouvre pas, copie ton message et écris-nous directement.</p>}
+        </form>
       </div>
-    </ParallaxBackground>
-  );
+    </main>
+    <Footer />
+  </div>;
 }

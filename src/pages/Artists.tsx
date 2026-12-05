@@ -1,10 +1,7 @@
-
 import { useEffect } from "react";
-import ParallaxBackground from "@/components/ParallaxBackground";
-import NeonText from "@/components/effects/NeonText";
-import ElectricParticles from "@/components/effects/ElectricParticles";
+import Footer from "@/components/Footer";
+import { StudioLink, StudioPageIntro } from "@/components/StudioEditorial";
 import UVText from "@/components/effects/UVText";
-import { PageSplashes } from "@/components/effects/PageSplashes";
 import TVVideoPlayer from "@/components/video/TVVideoPlayer";
 import { useTorch } from "@/components/effects/TorchContext";
 import { useUVMode } from "@/components/effects/UVModeContext";
@@ -41,103 +38,43 @@ const artists = [
 ];
 
 export default function Artists() {
-  // Force scroll to top on page load
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  // Utilisez les hooks pour connaître l'état de la torche et du mode UV
+  useEffect(() => { window.scrollTo(0, 0); }, []);
   const { isTorchActive } = useTorch();
   const { uvMode } = useUVMode();
 
-  return (
-    <ParallaxBackground>
-      <PageSplashes pageVariant="artists" />
-      
-      <div className="relative z-10 min-h-screen">
-        <main className="min-h-screen w-full flex flex-col items-center pt-20 xs:pt-24 md:pt-32 px-3 xs:px-6 font-grunge selection:bg-primary selection:text-black">
-          <div className="w-full max-w-5xl">
-            <div className="relative">
-              <NeonText text="Artists" className="text-3xl xs:text-4xl md:text-6xl mb-5 xs:mb-8 uppercase text-center" color="yellow" flicker={true} />
-              <ElectricParticles targetSelector=".neon-text" color="#ffdd00" quantity={15} />
-            </div>
-            
-            <div className="text-base xs:text-lg md:text-xl font-grunge text-gray-100 mb-7 xs:mb-10 text-center max-w-3xl mx-auto drop-shadow-md" style={{
-              letterSpacing: "0.06em"
-            }}>
-              <UVText 
-                text="Celles et ceux qui bâtissent la légende MTNR. Un collectif, des styles, une vision crue et toujours underground." 
-                hiddenText="MTNR - L'ÉLITE DE L'UNDERGROUND - NOUS SOMMES LES FANTÔMES DE LA SCÈNE - LA VIBE QUI RÉSISTE" 
-                uvColor="#9b87f5" 
-                textSize="text-base xs:text-lg md:text-xl" 
-                position="default" 
-              />
-            </div>
-            
-            {/* Lecteur vidéo avec effet TV */}
-            <TVVideoPlayer />
-            
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 xs:gap-7 w-full pb-16">
-              {artists.map((a, index) => (
-                <div 
-                  key={a.name} 
-                  className="bg-black/80 paper-texture border-2 border-yellow-400/25 rounded-xl shadow-2xl flex flex-col items-center p-4 xs:p-6 transition-transform hover:scale-105 hover:shadow-yellow-400/20 hover:shadow-xl relative"
-                >
-                  <div className="w-full overflow-hidden rounded-lg shadow-lg">
-                    <img 
-                      src={index === 1 && isTorchActive && !uvMode ? "/lovable-uploads/anonymous.png" : a.img} 
-                      alt={a.name} 
-                      className="w-full aspect-square object-cover rounded-lg grayscale hover:grayscale-0 transition-all duration-300 scale-100 hover:scale-105" 
-                    />
-                  </div>
-                  <div className="mt-4 font-black text-lg xs:text-xl text-yellow-400 uppercase text-center tracking-wide">
-                    {index === 1 && isTorchActive && !uvMode ? (
-                      <ElectricText 
-                        text={a.displayName || a.name}
-                        color="#D2FF3F"
-                        intensity="high"
-                        size="lg"
-                      />
-                    ) : (
-                      a.name
-                    )}
-                  </div>
-                  <div className="text-xs xs:text-sm text-gray-300 italic mt-2 text-center">
-                    {index === 1 ? (
-                      isTorchActive && !uvMode ? (
-                        <div className="relative z-[999]">
-                          <FlickeringNeonText 
-                            text={a.descWithTorch}
-                            color="#D946EF"
-                            intensity="low"
-                            fontSize="0.875rem"
-                          />
-                        </div>
-                      ) : (
-                        <UVText 
-                          text={isTorchActive ? a.descWithTorch : a.descWithoutTorch} 
-                          hiddenText={`CODE SECRET: ${a.secretCode} • ACCÈS NIVEAU OMEGA • ARCHIVES CONFIDENTIELLES`} 
-                          uvColor="#D946EF" 
-                          textSize="text-xs xs:text-sm" 
-                          opacity={0.01} 
-                        />
-                      )
-                    ) : (
-                      <UVText 
-                        text={a.desc} 
-                        hiddenText={`CODE SECRET: ${a.secretCode} • ACCÈS NIVEAU OMEGA • ARCHIVES CONFIDENTIELLES`} 
-                        uvColor="#D946EF" 
-                        textSize="text-xs xs:text-sm" 
-                        opacity={0.01} 
-                      />
-                    )}
-                  </div>
+  return <div className="studio-site studio-inner">
+    <main id="main-content" tabIndex={-1}>
+      <StudioPageIntro number="02" label="La Cave / Artistes" title="Les voix de la Cave." image="/media/cave-staircase.webp">
+        <UVText text="Un collectif, des styles qui se croisent et une même envie : garder le son brut." hiddenText="MTNR - L’ÉLITE DE L’UNDERGROUND - NOUS SOMMES LES FANTÔMES DE LA SCÈNE" uvColor="#9b87f5" />
+      </StudioPageIntro>
+      <div className="studio-width studio-inner__body">
+        <section aria-labelledby="studio-artist-crew">
+          <p className="studio-kicker"><span>01 /</span> Le collectif</p><h2 id="studio-artist-crew" className="studio-subhead">Quatre voix.</h2>
+          <div className="studio-artist-list">
+            {artists.map((a, index) => {
+              const isHidden = index === 1 && isTorchActive && !uvMode;
+              const name = isHidden ? a.displayName || a.name : a.name;
+              const bio = index === 1 ? (isTorchActive ? a.descWithTorch : a.descWithoutTorch) : a.desc;
+              return <article key={a.name} className="studio-artist-card">
+                <img src={isHidden ? "/lovable-uploads/anonymous.png" : a.img} alt="" width="480" height="480" loading="lazy" decoding="async" />
+                <div className="studio-artist-card__text">
+                  <p className="studio-kicker"><span>MTNR / 0{index + 1}</span></p>
+                  <h3>{isHidden ? <ElectricText text={name} color="#D2FF3F" intensity="high" size="lg" /> : name}</h3>
+                  {isHidden
+                    ? <FlickeringNeonText text={a.descWithTorch} color="#D946EF" intensity="low" fontSize=".875rem" />
+                    : <UVText text={bio} hiddenText={`CODE SECRET: ${a.secretCode} • ACCÈS NIVEAU OMEGA • ARCHIVES CONFIDENTIELLES`} uvColor="#D946EF" textSize="text-sm" opacity={0.01} />}
                 </div>
-              ))}
-            </div>
+              </article>;
+            })}
           </div>
-        </main>
+        </section>
+        <section className="studio-artist-screen" aria-labelledby="studio-screen-title">
+          <p className="studio-kicker"><span>02 /</span> La vidéothèque</p><h2 id="studio-screen-title" className="studio-subhead">À l’écran.</h2>
+          <TVVideoPlayer />
+        </section>
+        <StudioLink to="/contact" variant="ghost">Contacter le studio</StudioLink>
       </div>
-    </ParallaxBackground>
-  );
+    </main>
+    <Footer />
+  </div>;
 }

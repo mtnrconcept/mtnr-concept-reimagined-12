@@ -3,7 +3,8 @@ import { Toaster as Sonner } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom"
-import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
+import { Suspense, useCallback, useEffect, type ReactNode } from "react"
+import { MotionConfig, useReducedMotion } from "framer-motion"
 import { ParticleEffect } from "./components/effects/ParticleEffect"
 import { TorchProvider, useTorch } from "./components/effects/TorchContext"
 import { UVModeProvider, useUVMode } from "./components/effects/UVModeContext"
@@ -24,9 +25,6 @@ import ParallaxScene from "./components/ParallaxScene"
 import UVPageSecrets from "./components/effects/UVPageSecrets"
 import VideoSplash from "./components/VideoSplash"
 import { NavigationEventsProvider } from "./providers/NavigationEvents"
-import { CyberpunkLoader, LoaderScrim } from "./components/CyberpunkLoader"
-import { useAssetPreloader } from "./hooks/useAssetPreloader"
-import { cn } from "./lib/utils"
 
 const queryClient = new QueryClient()
 
@@ -73,46 +71,7 @@ const RouteAnnouncer = () => {
 
 function AppContent() {
   const location = useLocation()
-  const [showLoader, setShowLoader] = useState(true)
-
-  const assetsToPreload = useMemo(
-    () => [
-      { type: "video" as const, src: "/lovable-uploads/videonormale.mp4" },
-      { type: "video" as const, src: "/lovable-uploads/videouv.mp4" },
-      { type: "image" as const, src: "/lovable-uploads/5dff4cb1-c478-4ac7-814d-75617b46e725.png" },
-      { type: "image" as const, src: "/lovable-uploads/paint-splatter-hi.png" },
-      { type: "image" as const, src: "/lovable-uploads/pngtree-ink-splash-black-splatter-brush-png-image_5837106.png" },
-      { type: "image" as const, src: "/lovable-uploads/yellow-watercolor-splatter-3.png" },
-      { type: "image" as const, src: "/lovable-uploads/yellow-watercolor-splatter-7-1024x639.png" },
-    ],
-    [],
-  )
-
-  const { progress, isLoaded } = useAssetPreloader(assetsToPreload, {
-    minimumDelay: 1400,
-  })
-
-  useEffect(() => {
-    if (isLoaded) {
-      const timeoutId = window.setTimeout(() => setShowLoader(false), 400)
-      return () => window.clearTimeout(timeoutId)
-    }
-  }, [isLoaded])
-
-  useEffect(() => {
-    if (typeof document === "undefined") return
-    const previousOverflow = document.body.style.overflow
-
-    if (showLoader) {
-      document.body.style.overflow = "hidden"
-    } else {
-      document.body.style.overflow = ""
-    }
-
-    return () => {
-      document.body.style.overflow = previousOverflow
-    }
-  }, [showLoader])
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     checkFeatureSupport('vr')
@@ -122,25 +81,11 @@ function AppContent() {
 
   return (
     <>
-      <LoaderScrim isVisible={showLoader} />
-      <CyberpunkLoader progress={progress} isVisible={showLoader} />
-
-      {/* VideoSplash must live OUTSIDE any element with `filter` (blur) — a filtered
-          ancestor creates a new containing block and breaks `position: fixed`,
-          causing the background video to scroll with the page. */}
-      <VideoSplash />
-
-      <div
-        className={cn(
-          "app-container transition-opacity duration-700 ease-out",
-          showLoader ? "pointer-events-none opacity-0" : "opacity-100",
-        )}
-      >
+      {!reduceMotion && <VideoSplash />}
+      <div className="app-container">
         <Navbar />
-
         <div className="content-container">
-          <ParallaxScene />
-
+          {!reduceMotion && <ParallaxScene />}
           <PageTransitionEffect />
           <PageTransition keyId={location.pathname}>
             <Routes location={location} key={location.pathname}>
@@ -165,14 +110,16 @@ function AppContent() {
 
 function NavigationEventsBoundary({ children }: { children: ReactNode }) {
   const { uvMode } = useUVMode()
+  const reduceMotion = useReducedMotion()
 
   const pickVideoSrc = useCallback(
-    (pathname: string) => {
+    () => {
+      if (reduceMotion) return null
       return uvMode
         ? "/lovable-uploads/videouv.mp4"
         : "/lovable-uploads/videonormale.mp4"
     },
-    [uvMode]
+    [uvMode, reduceMotion]
   )
 
   const subscribe = useCallback((listener: RouteListener) => subscribeToRouteChanges(listener), [])
@@ -185,6 +132,7 @@ function NavigationEventsBoundary({ children }: { children: ReactNode }) {
 }
 
 const App = () => (
+  <MotionConfig reducedMotion="user">
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <UVModeProvider>
@@ -209,6 +157,7 @@ const App = () => (
       </UVModeProvider>
     </TooltipProvider>
   </QueryClientProvider>
+  </MotionConfig>
 )
 
 export default App

@@ -1,11 +1,8 @@
 
-import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import Footer from "@/components/Footer";
-import ParallaxBackground from "@/components/ParallaxBackground";
-import { PageSplashes } from "@/components/effects/PageSplashes";
-import NeonText from "@/components/effects/NeonText";
-import ElectricParticles from "@/components/effects/ElectricParticles";
+import { StudioPageIntro } from "@/components/StudioEditorial";
+import { studioEmail } from "@/lib/studio-brand";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -14,7 +11,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { toast } from "sonner";
 import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -22,7 +18,7 @@ import { Clock, Headphones, MessageSquare, User, ChevronRight, ChevronLeft } fro
 
 const bookingFormSchema = z.object({
   // Informations personnelles
-  blaze: z.string().min(2, {
+  blaze: z.string().max(120).min(2, {
     message: "Votre blaze doit contenir au moins 2 caractères."
   }),
   email: z.string().email({
@@ -35,7 +31,7 @@ const bookingFormSchema = z.object({
   duration: z.number().min(1, {
     message: "Veuillez indiquer une durée approximative."
   }),
-  description: z.string().min(10, {
+  description: z.string().max(1200, { message: "Maximum 1 200 caractères." }).min(10, {
     message: "Veuillez ajouter une description d'au moins 10 caractères."
   }),
   // Options supplémentaires
@@ -48,7 +44,8 @@ const bookingFormSchema = z.object({
 type BookingFormValues = z.infer<typeof bookingFormSchema>;
 
 export default function Book() {
-  const { id } = useParams();
+  const [draftOpened, setDraftOpened] = useState(false);
+  useEffect(() => { window.scrollTo(0, 0); }, []);
   const [activeTab, setActiveTab] = useState("infos");
 
   // Valeurs par défaut du formulaire
@@ -71,51 +68,41 @@ export default function Book() {
   const watchService = form.watch("service");
 
   function onSubmit(data: BookingFormValues) {
-    toast.success("Votre projet a bien été enregistré !", {
-      description: `Nous vous contacterons prochainement pour discuter de votre projet de ${data.service}.`,
-      duration: 5000
-    });
-    console.log("Données du formulaire soumises:", data);
-    form.reset();
-    setActiveTab("infos");
+    const services: Record<string, string> = { recording: "Enregistrement studio", mixage: "Mixage", mastering: "Mastering", production: "Production musicale", beatmaking: "Beatmaking", location: "Location du studio" };
+    const service = services[data.service] ?? data.service;
+    const body = [
+      `Blaze : ${data.blaze}`, `Adresse e-mail : ${data.email}`,
+      `Prestation : ${service}`, `Durée estimée : ${data.duration} minutes`,
+      data.service === "recording" && data.trackCount ? `Morceaux : ${data.trackCount}` : "",
+      data.additionalServices.length ? `Options : ${data.additionalServices.join(", ")}` : "",
+      data.urgentDelivery ? "Livraison urgente souhaitée" : "",
+      data.extraRevisions ? "Révisions supplémentaires souhaitées" : "",
+      "", data.description,
+    ].join("\n");
+    setDraftOpened(true);
+    window.location.href = `mailto:${studioEmail}?subject=${encodeURIComponent("Demande de session MTNR Studio")}&body=${encodeURIComponent(body)}`;
   }
 
-  const handleNextStep = () => {
-    const infoFields = ["blaze", "email", "service"];
-    const isValid = infoFields.every(field => {
-      const fieldState = form.getFieldState(field as any);
-      return !fieldState.invalid;
-    });
+  async function handleNextStep() {
+    if (await form.trigger(["blaze", "email", "service"], { shouldFocus: true })) setActiveTab("details");
+  }
 
-    if (isValid) {
-      setActiveTab("details");
-    } else {
-      form.trigger(["blaze", "email", "service"]);
-    }
-  };
-
-  return <ParallaxBackground>
-      <PageSplashes pageVariant="book" />
-      
-      <div className="relative z-10 min-h-screen">
-        <div className="min-h-screen pt-24 xs:pt-28 md:pt-36 px-2 xs:px-6 flex flex-col items-center font-grunge section-content my-0 py-[168px]">
-          <div className="relative">
-            <NeonText text="Réservation" className="text-3xl xs:text-4xl md:text-6xl mb-5 xs:mb-8 uppercase text-center" color="yellow" flicker={true} />
-            <ElectricParticles targetSelector=".neon-text" color="#ffdd00" quantity={12} />
-          </div>
-          
-          <div className="w-full max-w-4xl bg-black/80 grunge-border paper-texture p-6 xs:p-8 md:p-10 text-white rounded-xl shadow-2xl mb-10 py-[51px] mx-0">
-            <p className="text-lg text-center mb-8">
-              Réservez votre session studio ou votre prestation musicale.
-            </p>
-            
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+  return <div className="studio-site studio-inner">
+    <main id="main-content" tabIndex={-1}>
+      <StudioPageIntro number="04" label="La Cave / Sessions" title="Ta prochaine prise." image="/media/cave-staircase.webp">
+        <p>Décris ta session ou ta prestation. Le studio pourra te répondre sur les disponibilités.</p>
+      </StudioPageIntro>
+      <div className="studio-width studio-inner__body studio-book__body">
+        <div className="studio-panel">
+          <h2 className="studio-subhead">Prépare ta demande.</h2>
+          <p className="studio-form-note mb-5">Deux étapes pour préparer ton e-mail. Aucune réservation n’est confirmée par ce formulaire.</p>
+            <Tabs value={activeTab} onValueChange={value => { if (value === "infos") setActiveTab(value); else void handleNextStep(); }} className="w-full">
               <TabsList className="grid grid-cols-2 w-full mb-8 bg-black/50 border border-yellow-400/30">
                 <TabsTrigger value="infos" className="data-[state=active]:bg-yellow-400 data-[state=active]:text-black">
-                  Informations
+                  01 / Informations
                 </TabsTrigger>
                 <TabsTrigger value="details" className="data-[state=active]:bg-yellow-400 data-[state=active]:text-black">
-                  Détails du projet
+                  02 / Ton projet
                 </TabsTrigger>
               </TabsList>
               
@@ -130,7 +117,7 @@ export default function Book() {
                               <User className="h-4 w-4" /> Votre blaze
                             </FormLabel>
                             <FormControl>
-                              <Input placeholder="Nom d'artiste ou pseudo" {...field} className="bg-transparent border-yellow-400/50 focus:border-yellow-400 text-white" />
+                              <Input placeholder="Nom d'artiste ou pseudo" autoComplete="nickname" maxLength={120} {...field} className="bg-transparent border-yellow-400/50 focus:border-yellow-400 text-white" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -142,7 +129,7 @@ export default function Book() {
                               Email
                             </FormLabel>
                             <FormControl>
-                              <Input placeholder="email@exemple.com" type="email" {...field} className="bg-transparent border-yellow-400/50 focus:border-yellow-400 text-white" />
+                              <Input placeholder="email@exemple.com" type="email" autoComplete="email" maxLength={254} {...field} className="bg-transparent border-yellow-400/50 focus:border-yellow-400 text-white" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -351,7 +338,8 @@ export default function Book() {
                             </FormLabel>
                             <FormControl>
                               <Textarea 
-                                placeholder="Décrivez votre projet musical, vos influences, vos besoins spécifiques..." 
+                                placeholder="Décrivez votre projet musical, vos influences, vos besoins spécifiques…"
+                                maxLength={1200}
                                 className="resize-none min-h-[120px] bg-transparent border-yellow-400/50 focus:border-yellow-400 text-white" 
                                 {...field} 
                               />
@@ -361,11 +349,11 @@ export default function Book() {
                         } 
                       />
                       
-                      <div className="flex flex-col xs:flex-row gap-4 pt-4">
+                      <div className="flex flex-col sm:flex-row gap-4 pt-4">
                         <Button 
                           type="button" 
                           onClick={() => setActiveTab("infos")} 
-                          className="relative overflow-hidden group hover:text-yellow-400 border border-yellow-400/70 font-bold py-4 xs:flex-1"
+                          className="studio-button studio-button--ghost w-full sm:w-auto"
                         >
                           <span className="absolute inset-0 bg-transparent group-hover:bg-yellow-400/10 transition-colors duration-300 z-0"></span>
                           <span className="relative z-10"><ChevronLeft className="h-5 w-5 inline mr-2" /> Retour</span>
@@ -373,20 +361,21 @@ export default function Book() {
                         
                         <Button 
                           type="submit" 
-                          className="relative overflow-hidden group hover:text-black font-black tracking-wider py-4 xs:flex-1"
+                          className="studio-button studio-button--primary w-full sm:w-auto"
                         >
-                          <span className="absolute inset-0 bg-[#D2FF3F] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 z-0"></span>
-                          <span className="relative z-10">Réserver maintenant</span>
+                          <span>Ouvrir mon application e-mail</span>
                         </Button>
                       </div>
+                      <p className="studio-form-note">Relis puis envoie le brouillon dans ton application e-mail. Si elle ne s’ouvre pas, écris à <a className="studio-contact-inline" href={`mailto:${studioEmail}`}>{studioEmail}</a>.</p>
+                      {draftOpened && <p className="studio-form-note" role="status">Aucune demande n’a été envoyée par le site.</p>}
                     </div>
                   </TabsContent>
                 </form>
               </Form>
             </Tabs>
-          </div>
         </div>
       </div>
-      <Footer />
-    </ParallaxBackground>;
+    </main>
+    <Footer />
+  </div>;
 }

@@ -97,7 +97,7 @@
   .uv-mode-active button[type="submit"] span.relative,
   .uv-mode-active button[type="button"] span.relative,
   .uv-mode-active a.group:hover .relative,
-  .uv-mode-active .bg-[#D2FF3F] *,
+  .uv-mode-active .bg-\[\#D2FF3F\] *,
   .uv-mode-active [class*="hover:text-black"] .relative {
     color: #000000 !important;
     text-shadow: none !important;

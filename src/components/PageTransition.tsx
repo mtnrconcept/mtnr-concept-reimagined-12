@@ -1,6 +1,6 @@
 
-import React, { ReactNode, useRef, useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { type ReactNode, useRef, useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { useLocation } from "react-router-dom";
 import { createSmokeEffect } from "@/lib/transitions";
 import { OptimizedDisperseLogo } from "@/components/effects/OptimizedDisperseLogo";
@@ -14,17 +14,13 @@ interface PageTransitionProps {
 
 export default function PageTransition({
   children,
-  keyId,
 }: PageTransitionProps) {
   const location = useLocation();
+  const reduceMotion = useReducedMotion();
   const prevPathRef = useRef<string>(location.pathname);
   const isInitialMountRef = useRef<boolean>(true);
   const contentRef = useRef<HTMLDivElement>(null);
-  const [isLoading, setIsLoading] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
-
-  // On stocke la route précédente
-  const [fromPath, setFromPath] = useState(location.pathname);
 
   useEffect(() => {
     // Ignorer le tout premier rendu
@@ -36,11 +32,10 @@ export default function PageTransition({
 
     // Détecter les changements de route et activer la transition
     if (location.pathname !== prevPathRef.current) {
-      setIsTransitioning(true);
-      setFromPath(prevPathRef.current);
+      if (!reduceMotion) setIsTransitioning(true);
       prevPathRef.current = location.pathname;
     }
-  }, [location.pathname]);
+  }, [location.pathname, reduceMotion]);
 
   const handleDisperseComplete = () => {
     console.log('Dispersion terminée, application de l\'effet de fumée');
@@ -50,14 +45,14 @@ export default function PageTransition({
       createSmokeEffect(contentRef.current);
     }
     
-    // Réinitialiser l'état de chargement
-    setIsLoading(false);
   };
 
   const handleTransitionComplete = () => {
     setIsTransitioning(false);
     console.log('Transition d\'ascenseur terminée');
   };
+
+  if (reduceMotion) return <>{children}</>;
 
   return (
     <>

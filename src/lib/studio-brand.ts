@@ -1,0 +1,7 @@
+export const studioEmail = "contact@mtnrconcept.fr";
+export const studioNav = [
+  { name: "Accueil", path: "/" },
+  { name: "Le studio", path: "/what-we-do" },
+  { name: "Artistes", path: "/artists" },
+  { name: "Contact", path: "/contact" },
+] as const;
