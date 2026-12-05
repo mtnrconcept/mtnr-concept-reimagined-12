@@ -1,3 +1,4 @@
+import { StudioSymbol } from "@/components/studio/StudioSymbol";
 import { memo, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { ArrowLeft, ArrowRight, MoveHorizontal, Pause, Play } from "lucide-react";
 import UVText from "@/components/effects/UVText";
@@ -143,7 +144,7 @@ const ArtistCarousel = memo(function ArtistCarousel({ torchActive, uvMode }: { t
                   alt="" width="720" height="720" loading={index === 0 ? "eager" : "lazy"} decoding="async" draggable={false} />
                 <span className="artist-carousel__portrait-sheen" />
               </div>
-              <div className="artist-carousel__card-caption"><div><span>{masked ? "Identité cachée" : artist.role}</span><strong>{name}</strong></div><span className="artist-carousel__card-star">✳</span></div>
+              <div className="artist-carousel__card-caption"><div><span>{masked ? "Identité cachée" : artist.role}</span><strong>{name}</strong></div><span className="artist-carousel__card-star"><StudioSymbol name="asterisk" /></span></div>
             </div></div></div>
           </div>;
         })}

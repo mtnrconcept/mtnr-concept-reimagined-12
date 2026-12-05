@@ -1,3 +1,4 @@
+import { StudioSymbol } from "@/components/studio/StudioSymbol";
 import { useEffect } from "react";
 import { ArrowDownRight } from "lucide-react";
 import Footer from "@/components/Footer";
@@ -17,7 +18,7 @@ export default function Artists() {
     <main id="main-content" tabIndex={-1}>
       <header className="artists-intro studio-width">
         <div className="artists-intro__eyebrow"><p className="studio-kicker"><span>02 /</span> La Cave / Artistes</p><span>QUATRE VOIX. UNE MÊME ONDE.</span></div>
-        <h1>Les voix de <em>la Cave.</em><span aria-hidden="true">↗</span></h1>
+        <h1>Les voix de <em>la Cave.</em><span aria-hidden="true"><StudioSymbol name="arrow-up-right" /></span></h1>
         <div className="artists-intro__bottom">
           <UVText text="Des univers qui se croisent. Une liberté qui s’entend. Fais tourner le collectif."
             hiddenText="MTNR — L’ÉLITE DE L’UNDERGROUND — NOUS SOMMES LES FANTÔMES DE LA SCÈNE" uvColor="#9b87f5" />

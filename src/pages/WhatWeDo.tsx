@@ -1,3 +1,4 @@
+import { StudioSymbol } from "@/components/studio/StudioSymbol";
 import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowDown, AudioLines, Flag, FlaskConical, Mic2, Music2, Pause, Play, SlidersHorizontal, Users, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -70,7 +71,7 @@ export default function WhatWeDo() {
           <div className="studio-width">
             <div className="lab-hero__topline">
               <p className="studio-kicker"><span>01 /</span> La Cave / Le studio</p>
-              <span className="lab-hero__coordinates">INDÉPENDANT PAR NATURE. <b>↘</b></span>
+              <span className="lab-hero__coordinates">INDÉPENDANT PAR NATURE. <b><StudioSymbol name="arrow-down-right" /></b></span>
               <button className="lab-motion-toggle" type="button" onClick={() => setPaused(value => !value)} aria-label={paused ? "Reprendre les animations" : "Mettre les animations en pause"}>
                 {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}<span>{paused ? "Reprendre" : "Animations"}</span>
               </button>
@@ -86,10 +87,10 @@ export default function WhatWeDo() {
                 <div className="lab-paint lab-paint--hero" data-parallax="-0.12" data-ambient aria-hidden="true"><PaintSplash eager /></div>
                 <span className="lab-hero__orbit lab-hero__orbit--one" aria-hidden="true" /><span className="lab-hero__orbit lab-hero__orbit--two" aria-hidden="true" />
                 <StudioConsole />
-                <div className="lab-hero__stamp" data-parallax="0.16" aria-hidden="true"><span>LA CAVE / MTNR</span><strong>Du son.<br />Vivant.</strong><i>✳</i></div>
+                <div className="lab-hero__stamp" data-parallax="0.16" aria-hidden="true"><span>LA CAVE / MTNR</span><strong>Du son.<br />Vivant.</strong><i><StudioSymbol name="asterisk" /></i></div>
               </div>
             </div>
-            <div className="lab-hero__bottom"><span>GENÈVE ↔ FRANCE</span><span>UNE IDÉE. UNE PRISE. TA SIGNATURE.</span><a href="#studio-prestations">Explore le studio <ArrowDown size={14} aria-hidden="true" /></a></div>
+            <div className="lab-hero__bottom"><span>GENÈVE <StudioSymbol name="arrow-left-right" /> FRANCE</span><span>UNE IDÉE. UNE PRISE. TA SIGNATURE.</span><a href="#studio-prestations">Explore le studio <ArrowDown size={14} aria-hidden="true" /></a></div>
           </div>
         </header>
 
@@ -119,19 +120,19 @@ export default function WhatWeDo() {
           <div className="lab-room__shade" aria-hidden="true" />
           <div className="studio-width lab-room__layout">
             <div className="lab-room__sign-frame" data-reveal><p className="studio-kicker"><span>03 /</span> Notre terrain de jeu</p><div className="lab-room__neon" data-ambient aria-hidden="true"><span>LA</span><strong>CAVE</strong><i className="lab-room__neon-glow">LA<br />CAVE</i></div><span className="lab-room__sign-note">LA CRÉATIVITÉ N’A PAS D’HORAIRES.</span></div>
-            <div className="lab-room__copy" data-reveal><span className="lab-room__cross" aria-hidden="true">✳</span><h2 id="studio-room-title">Un lieu.<br />Des possibles.</h2><p>De la première prise au dernier réglage, on cherche ce qui fait ta signature.</p><p>Un espace pour essayer, recommencer, et sortir un morceau qui te ressemble.</p><StudioLink to="/artists" variant="ghost">Rencontrer le collectif</StudioLink></div>
+            <div className="lab-room__copy" data-reveal><span className="lab-room__cross" aria-hidden="true"><StudioSymbol name="asterisk" /></span><h2 id="studio-room-title">Un lieu.<br />Des possibles.</h2><p>De la première prise au dernier réglage, on cherche ce qui fait ta signature.</p><p>Un espace pour essayer, recommencer, et sortir un morceau qui te ressemble.</p><StudioLink to="/artists" variant="ghost">Rencontrer le collectif</StudioLink></div>
           </div>
-          <div className="studio-width lab-room__footer"><span>ENREGISTRÉ SOUS TERRE.</span><span>PENSÉ POUR SORTIR. ↗</span></div>
+          <div className="studio-width lab-room__footer"><span>ENREGISTRÉ SOUS TERRE.</span><span>PENSÉ POUR SORTIR. <StudioSymbol name="arrow-up-right" /></span></div>
         </section>
 
         <section className="lab-manifesto" aria-labelledby="studio-values"><div className="studio-width lab-manifesto__layout">
-          <div className="lab-manifesto__intro" data-reveal><p className="studio-kicker"><span>04 /</span> Le manifeste</p><h2 id="studio-values">Libre.<br />Comme<br /><em>ton son.</em></h2><span className="lab-manifesto__star" aria-hidden="true">✳</span><p>La façon MTNR : du caractère, des rencontres et la place d’aller ailleurs.</p></div>
+          <div className="lab-manifesto__intro" data-reveal><p className="studio-kicker"><span>04 /</span> Le manifeste</p><h2 id="studio-values">Libre.<br />Comme<br /><em>ton son.</em></h2><span className="lab-manifesto__star" aria-hidden="true"><StudioSymbol name="asterisk" /></span><p>La façon MTNR : du caractère, des rencontres et la place d’aller ailleurs.</p></div>
           <div className="lab-values">{values.map(({title,desc,Icon},i) => <article key={title} data-reveal><div><span>0{i + 1}</span><Icon size={25} strokeWidth={1.3} aria-hidden="true" /></div><h3>{title}</h3><p>{desc}</p></article>)}</div>
         </div></section>
 
         <section className="lab-booking" aria-labelledby="studio-session-title"><div className="studio-width lab-booking__layout">
           <div className="lab-booking__copy" data-reveal><p className="studio-kicker"><span>05 /</span> On passe en cabine</p><h2 id="studio-session-title">À toi<br />le <span>micro.</span></h2></div>
-          <div className="lab-booking__right"><div className="lab-paint lab-paint--booking" data-parallax="-0.1" data-ambient aria-hidden="true"><PaintSplash /></div><div className="lab-booking__note" data-reveal><span aria-hidden="true">↗</span><p>Ton idée mérite<br />de prendre du volume.</p><StudioLink to="/book">Préparer une session</StudioLink><Link to="/contact" className="lab-booking__contact">Une question ? Parlons-en.</Link></div></div>
+          <div className="lab-booking__right"><div className="lab-paint lab-paint--booking" data-parallax="-0.1" data-ambient aria-hidden="true"><PaintSplash /></div><div className="lab-booking__note" data-reveal><span aria-hidden="true"><StudioSymbol name="arrow-up-right" /></span><p>Ton idée mérite<br />de prendre du volume.</p><StudioLink to="/book">Préparer une session</StudioLink><Link to="/contact" className="lab-booking__contact">Une question ? Parlons-en.</Link></div></div>
         </div></section>
       </main>
     </div>

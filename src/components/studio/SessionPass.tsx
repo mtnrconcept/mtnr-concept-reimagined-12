@@ -1,3 +1,4 @@
+import { StudioSymbol } from "@/components/studio/StudioSymbol";
 import type { CSSProperties } from "react";
 import { studioLogo } from "@/lib/studio-brand";
 
@@ -11,9 +12,9 @@ export function SessionPass() {
         <div className="booking-pass__brand"><img src={studioLogo} width="60" height="60" alt="" /><span>MTNR CONCEPT<br /><b>CAVE STUDIO</b></span><i /></div>
         <strong className="booking-pass__title">SESSION.</strong><span className="booking-pass__subtitle">TON IDÉE PREND SA PLACE.</span>
         <div className="booking-pass__wave">{[22,42,28,65,90,54,78,35,100,64,83,49,92,58,70,39,64,30,47,21].map((height, index) => <i key={index} style={{ "--pass-wave-height": `${height}%`, "--pass-wave-delay": `${index * -0.18}s` } as CSSProperties} />)}</div>
-        <div className="booking-pass__baseline"><span>REC / MIX / MASTER</span><span>GENÈVE ↔ FRANCE</span></div>
+        <div className="booking-pass__baseline"><span>REC / MIX / MASTER</span><span>GENÈVE <StudioSymbol name="arrow-left-right" /> FRANCE</span></div>
       </div><div className="booking-pass__stub"><span>LA CAVE /</span><strong>04</strong><span>PROCHAINE<br />PRISE</span><i className="booking-pass__barcode" /></div></div>
-      <div className="booking-pass__note"><span>UN PROJET EN TÊTE ?</span><strong>On lui fait<br />de la place.</strong><i>↗</i></div>
-    </div></div><div className="booking-pass__caption"><span>DEMANDE EN PRÉPARATION.</span><span>LE BRIEF AVANT LA PRISE. ↗</span></div>
+      <div className="booking-pass__note"><span>UN PROJET EN TÊTE ?</span><strong>On lui fait<br />de la place.</strong><i><StudioSymbol name="arrow-up-right" /></i></div>
+    </div></div><div className="booking-pass__caption"><span>DEMANDE EN PRÉPARATION.</span><span>LE BRIEF AVANT LA PRISE. <StudioSymbol name="arrow-up-right" /></span></div>
   </div>;
 }

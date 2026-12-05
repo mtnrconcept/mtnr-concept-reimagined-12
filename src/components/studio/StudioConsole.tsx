@@ -1,3 +1,4 @@
+import { StudioSymbol } from "@/components/studio/StudioSymbol";
 import type { CSSProperties } from "react";
 import "@/styles/studio-console.css";
 
@@ -57,6 +58,6 @@ export function StudioConsole({ className = "" }: { className?: string }) {
         </div>
       </div>
     </div></div>
-    <div className="studio-console__caption"><span>LE SIGNAL À LA SOURCE.</span><span>REC / MIX / MASTER ↗</span></div>
+    <div className="studio-console__caption"><span>LE SIGNAL À LA SOURCE.</span><span>REC / MIX / MASTER <StudioSymbol name="arrow-up-right" /></span></div>
   </div>;
 }

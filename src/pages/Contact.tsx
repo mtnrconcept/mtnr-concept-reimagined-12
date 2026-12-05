@@ -1,3 +1,4 @@
+import { StudioSymbol } from "@/components/studio/StudioSymbol";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUpRight, Mail, Pause, Play } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -40,7 +41,7 @@ export default function Contact() {
           <div className="studio-width">
             <div className="contact-hero__topline">
               <p className="studio-kicker"><span>03 /</span> La Cave / Contact</p>
-              <span className="contact-hero__frequency">LES IDÉES CIRCULENT. <b>↗</b></span>
+              <span className="contact-hero__frequency">LES IDÉES CIRCULENT. <b><StudioSymbol name="arrow-up-right" /></b></span>
               <button className="contact-motion-toggle" type="button" onClick={() => setPaused(value => !value)}
                 aria-pressed={paused} aria-label={paused ? "Reprendre les animations" : "Mettre les animations en pause"}>
                 {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
@@ -63,10 +64,10 @@ export default function Contact() {
                     sizes="(max-width: 700px) 100vw, 55vw" width="1024" height="683" alt="" decoding="async" draggable={false} />
                 </div>
                 <ContactSignal />
-                <div className="contact-hero__tag" data-parallax="0.12" aria-hidden="true"><span>LA CAVE / MTNR</span><strong>Branche<br />ton idée.</strong><i>↗</i></div>
+                <div className="contact-hero__tag" data-parallax="0.12" aria-hidden="true"><span>LA CAVE / MTNR</span><strong>Branche<br />ton idée.</strong><i><StudioSymbol name="arrow-up-right" /></i></div>
               </div>
             </div>
-            <div className="contact-hero__baseline"><span>GENÈVE ↔ FRANCE</span><span>À L’ÉCOUTE DE TON UNIVERS.</span><a href="#contact-form">La première ligne <ArrowDown size={14} aria-hidden="true" /></a></div>
+            <div className="contact-hero__baseline"><span>GENÈVE <StudioSymbol name="arrow-left-right" /> FRANCE</span><span>À L’ÉCOUTE DE TON UNIVERS.</span><a href="#contact-form">La première ligne <ArrowDown size={14} aria-hidden="true" /></a></div>
           </div>
         </header>
 
@@ -81,11 +82,11 @@ export default function Contact() {
                 <a href={`mailto:${studioEmail}`}>{studioEmail}<ArrowUpRight size={19} aria-hidden="true" /></a>
                 <p>Tu préfères écrire directement ? Cette adresse ouvre aussi ton application e-mail.</p>
               </div>
-              <div className="contact-tip"><span aria-hidden="true">✳</span><p>Un lien vers ton son, quelques références ou les grandes lignes de ton idée : de quoi lancer la conversation.</p></div>
+              <div className="contact-tip"><span aria-hidden="true"><StudioSymbol name="asterisk" /></span><p>Un lien vers ton son, quelques références ou les grandes lignes de ton idée : de quoi lancer la conversation.</p></div>
             </aside>
 
             <form id="contact-form" className="contact-form" onSubmit={openDraft} onInput={() => setDraftPrepared(false)} aria-labelledby="contact-form-heading" aria-describedby="contact-draft-note contact-required-note">
-              <div className="contact-form__header"><span>MTNR / NOUVEAU MESSAGE</span><span aria-hidden="true">↗</span></div>
+              <div className="contact-form__header"><span>MTNR / NOUVEAU MESSAGE</span><span aria-hidden="true"><StudioSymbol name="arrow-up-right" /></span></div>
               <h2 id="contact-form-heading">À toi la parole.</h2>
               <p id="contact-required-note" className="contact-form__intro">Tous les champs sont obligatoires.</p>
               <div className="contact-form__fields">

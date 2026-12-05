@@ -1,3 +1,4 @@
+import { StudioSymbol } from "@/components/studio/StudioSymbol";
 import type { CSSProperties } from "react";
 
 const levels = [26, 47, 74, 43, 88, 64, 100, 72, 42, 84, 58, 34, 70, 48];
@@ -22,7 +23,7 @@ export function ContactSignal() {
             <div className="contact-signal__tape"><span>LE SIGNAL PASSE</span><div className="contact-signal__meter">{levels.map((level, index) => <i key={index} style={{ "--contact-level": `${level}%`, "--contact-delay": `${index * -.19}s` } as CSSProperties} />)}</div><span>ⅠⅠⅠⅠⅠⅠⅠⅠⅠⅠⅠⅠⅠⅠⅠ</span></div>
             <div className="contact-signal__reel contact-signal__reel--right"><i /><i /><i /></div>
           </div>
-          <div className="contact-signal__label-bottom"><span>UNE IDÉE À FAIRE TOURNER.</span><span>STÉRÉO ↗</span></div>
+          <div className="contact-signal__label-bottom"><span>UNE IDÉE À FAIRE TOURNER.</span><span>STÉRÉO <StudioSymbol name="arrow-up-right" /></span></div>
         </div>
         <div className="contact-signal__foot"><i /><span>INDÉPENDANT PAR NATURE</span><i /></div>
       </div>
