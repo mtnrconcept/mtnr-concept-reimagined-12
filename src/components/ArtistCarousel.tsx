@@ -1,5 +1,5 @@
 import { StudioSymbol } from "@/components/studio/StudioSymbol";
-import { memo, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { ArrowLeft, ArrowRight, MoveHorizontal, Pause, Play } from "lucide-react";
 import UVText from "@/components/effects/UVText";
 import { useArtistCarouselMotion } from "@/hooks/useArtistCarouselMotion";
@@ -19,7 +19,7 @@ type OrbitStyle = CSSProperties & Record<`--${string}`, string | number>;
 type DragStart = { id: number; x: number; y: number; artist: number | null };
 
 /** Unbounded angles let the fourth-to-first transition keep its direction. */
-const ArtistCarousel = memo(function ArtistCarousel({ torchActive, uvMode }: { torchActive: boolean; uvMode: boolean }) {
+const ArtistCarousel = memo(function ArtistCarousel({ torchActive, uvMode, torchDragging }: { torchActive: boolean; uvMode: boolean; torchDragging: boolean }) {
   const [step, setStep] = useState(0);
   const [paused, setPaused] = useState(false);
   const [announcement, setAnnouncement] = useState("");
@@ -59,29 +59,35 @@ const ArtistCarousel = memo(function ArtistCarousel({ torchActive, uvMode }: { t
     else if (event.key === "End") { event.preventDefault(); select(count - 1); }
   }
 
-  function clearDrag() {
+  const clearDrag = useCallback(() => {
+    const start = dragStart.current;
     dragStart.current = null;
     if (dragFrame.current) cancelAnimationFrame(dragFrame.current);
     dragFrame.current = 0;
     stageRef.current?.style.setProperty("--carousel-drag", "0deg");
     if (stageRef.current) delete stageRef.current.dataset.dragging;
-  }
+    if (start && stageRef.current?.hasPointerCapture(start.id)) stageRef.current.releasePointerCapture(start.id);
+  }, []);
+
+  // The long press gives the torch exclusive ownership, including a press that
+  // began on a card. Short swipes still use the carousel's normal controls.
+  useEffect(() => { if (torchDragging) clearDrag(); }, [torchDragging, clearDrag]);
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (torchDragging || !event.isPrimary || event.button !== 0) return;
     const card = (event.target as HTMLElement).closest<HTMLElement>("[data-artist-index]");
     dragStart.current = { id: event.pointerId, x: event.clientX, y: event.clientY, artist: card ? Number(card.dataset.artistIndex) : null };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
   function updateDrag(event: PointerEvent<HTMLDivElement>) {
+    if (torchDragging) { clearDrag(); return; }
     const start = dragStart.current;
     if (!start || start.id !== event.pointerId) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 12) {
       clearDrag();
-      if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
       return;
     }
     if (Math.abs(dx) < 10) return;
@@ -100,7 +106,7 @@ const ArtistCarousel = memo(function ArtistCarousel({ torchActive, uvMode }: { t
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     clearDrag();
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    if (torchDragging) return;
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.25) move(dx < 0 ? 1 : -1);
     else if (Math.hypot(dx, dy) < 10 && start.artist !== null) select(start.artist);
   }

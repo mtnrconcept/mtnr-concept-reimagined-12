@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useUVMode } from "./UVModeContext";
+import { useTorchTouchDrag } from "@/hooks/useTorchTouchDrag";
 
 type Position = { x: number; y: number };
 interface TorchContextType {
@@ -10,6 +11,7 @@ interface TorchContextType {
   updateMousePosition: (position: Position) => void;
   containerRef: React.RefObject<HTMLDivElement>;
   isMobile: boolean;
+  isTouchDragging: boolean;
 }
 
 const TorchContext = createContext<TorchContextType>({
@@ -19,6 +21,7 @@ const TorchContext = createContext<TorchContextType>({
   updateMousePosition: () => {},
   containerRef: { current: null },
   isMobile: false,
+  isTouchDragging: false,
 });
 
 export const useTorch = () => useContext(TorchContext);
@@ -55,9 +58,14 @@ export function TorchProvider({ children }: { children: ReactNode }) {
     });
   }, [uvCircleRef]);
 
+  const isTouchDragging = useTorchTouchDrag({ enabled: isTorchActive, uvMode, surfaceRef: containerRef, onMove: updateMousePosition });
+
   useEffect(() => {
     if (!isTorchActive) return;
-    const handlePointer = (event: PointerEvent) => updateMousePosition({ x: event.clientX, y: event.clientY });
+    const handlePointer = (event: PointerEvent) => {
+      // Touch is handled separately so scrolling cannot also drag the torch.
+      if (event.pointerType !== "touch") updateMousePosition({ x: event.clientX, y: event.clientY });
+    };
     const stopFrame = () => {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
       frameRef.current = null;
@@ -81,12 +89,12 @@ export function TorchProvider({ children }: { children: ReactNode }) {
   }, [isTorchActive, uvMode, createUVCircle, removeUVCircle]);
 
   const value = useMemo<TorchContextType>(() => ({
-    isTorchActive, setIsTorchActive, mousePosition, updateMousePosition, containerRef, isMobile,
-  }), [isTorchActive, mousePosition, updateMousePosition, isMobile]);
+    isTorchActive, setIsTorchActive, mousePosition, updateMousePosition, containerRef, isMobile, isTouchDragging,
+  }), [isTorchActive, mousePosition, updateMousePosition, isMobile, isTouchDragging]);
   const radius = isMobile ? 180 : 280;
 
   return <TorchContext.Provider value={value}>
-    <div ref={containerRef} className="relative w-full min-h-screen" style={{ position: "relative", zIndex: 0 }}>{children}</div>
+    <div ref={containerRef} className={`relative w-full min-h-screen${isTorchActive ? " torch-touch-surface" : ""}`} style={{ position: "relative", zIndex: 0 }}>{children}</div>
     {isTorchActive && createPortal(<div aria-hidden="true" className="studio-torch-mask" style={{
       position: "fixed", inset: 0, pointerEvents: "none", zIndex: 200,
       background: uvMode

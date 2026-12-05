@@ -11,7 +11,7 @@ import { useUVMode } from "@/components/effects/UVModeContext";
 
 export default function Artists() {
   useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, []);
-  const { isTorchActive } = useTorch();
+  const { isTorchActive, isTouchDragging } = useTorch();
   const { uvMode } = useUVMode();
 
   return <div className="studio-site studio-inner studio-artists">
@@ -25,7 +25,7 @@ export default function Artists() {
           <a href="#artist-films">Voir les clips <ArrowDownRight size={17} aria-hidden="true" /></a>
         </div>
       </header>
-      <ArtistCarousel torchActive={isTorchActive} uvMode={uvMode} />
+      <ArtistCarousel torchActive={isTorchActive} uvMode={uvMode} torchDragging={isTouchDragging} />
       <div className="studio-width artists-films" id="artist-films">
         <section aria-labelledby="studio-screen-title">
           <div className="artists-films__heading"><div><p className="studio-kicker"><span>02 /</span> La vidéothèque</p><h2 id="studio-screen-title" className="studio-subhead">Le son prend vie.</h2></div><span>IMAGES BRUTES / VOLUME LIBRE <ArrowDownRight size={24} aria-hidden="true" /></span></div>

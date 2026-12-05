@@ -1,5 +1,24 @@
 
 @layer components {
+  @media (any-pointer: coarse) {
+    /* A torch long press must not open an image callout or select page text. */
+    .torch-touch-surface {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* Keep native editing and link actions available on excluded controls. */
+    .torch-touch-surface :where(a, button, input, textarea, select, label, summary, [contenteditable], [data-torch-drag-ignore]) {
+      -webkit-touch-callout: default;
+    }
+
+    .torch-touch-surface :where(input, textarea, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [data-torch-drag-ignore]) {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+  }
+
   /** Flashlight overlay */
   .flashlight {
     position: fixed;
