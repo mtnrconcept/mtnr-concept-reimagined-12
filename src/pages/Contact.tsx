@@ -7,7 +7,7 @@ import { studioEmail } from "@/lib/studio-brand";
 
 export default function Contact() {
   const [draftOpened, setDraftOpened] = useState(false);
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, []);
   function openDraft(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);

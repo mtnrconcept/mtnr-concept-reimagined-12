@@ -45,7 +45,7 @@ type BookingFormValues = z.infer<typeof bookingFormSchema>;
 
 export default function Book() {
   const [draftOpened, setDraftOpened] = useState(false);
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, []);
   const [activeTab, setActiveTab] = useState("infos");
 
   // Valeurs par défaut du formulaire

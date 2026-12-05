@@ -21,7 +21,7 @@ const artists = [
 
 export default function Home() {
   const motionRef = useStudioMotion<HTMLDivElement>();
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, []);
   return <div ref={motionRef} className="studio-site studio-home depth-home">
     <main id="main-content" tabIndex={-1}>
       <section className="depth-hero" aria-labelledby="depth-hero-title">

@@ -87,7 +87,7 @@ const values = [
 ];
 
 export default function WhatWeDo() {
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, []);
   return <div className="studio-site studio-inner">
     <main id="main-content" tabIndex={-1}>
       <StudioPageIntro number="01" label="La Cave / Le studio" title="Le studio." image="/media/cave-spiral.webp">
