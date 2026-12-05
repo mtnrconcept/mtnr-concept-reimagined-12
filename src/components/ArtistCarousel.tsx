@@ -113,6 +113,7 @@ const ArtistCarousel = memo(function ArtistCarousel({ torchActive, uvMode }: { t
         {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}<span>{paused ? "Animer" : "Pause"}</span>
       </button>
     </div>
+    <div className="artist-carousel__theatre">
     {/* Visual duplicates: accessible selection and full artist details live below,
         so the keyboard never focuses a card obscured by another 3D plane. */}
     <div className="artist-carousel__stage" ref={stageRef} aria-hidden="true"
@@ -149,15 +150,18 @@ const ArtistCarousel = memo(function ArtistCarousel({ torchActive, uvMode }: { t
       </div></div>
       <div className="artist-carousel__stage-foot studio-width"><span>01—04 / LES RÉSIDENTS</span><span><MoveHorizontal size={16} /> Glisse pour explorer</span></div>
     </div>
+    <div className="artist-carousel__stage-controls studio-width">
+      <button type="button" className="artist-carousel__arrow" aria-label="Artiste précédent" aria-controls="artist-carousel-detail" onClick={() => move(-1)}><ArrowLeft size={24} aria-hidden="true" /></button>
+      <button type="button" className="artist-carousel__arrow" aria-label="Artiste suivant" aria-controls="artist-carousel-detail" onClick={() => move(1)}><ArrowRight size={24} aria-hidden="true" /></button>
+    </div>
+    </div>
     <div className="studio-width artist-carousel__interface">
       <div className="artist-carousel__detail-row">
-        <button type="button" className="artist-carousel__arrow" aria-label="Artiste précédent" aria-controls="artist-carousel-detail" onClick={() => move(-1)}><ArrowLeft size={24} aria-hidden="true" /></button>
         <div className="artist-carousel__detail" id="artist-carousel-detail" role="group" aria-roledescription="diapositive" aria-label={`${active + 1} sur ${count} : ${selectedName}`}>
           <div className="artist-carousel__identity"><p className="artist-carousel__index"><span>{number(active)}</span> / 04 <i /> {active === 1 && hidden ? "Identité cachée" : selected.role}</p><h2>{selectedName}<span>.</span></h2></div>
-          <div className="artist-carousel__bio"><UVText text={active === 1 && torchActive ? "Trouve le code secret en enclenchant la lampe UV." : selected.bio}
+          <div className="artist-carousel__bio"><UVText key={selected.slug} text={active === 1 && torchActive ? "Trouve le code secret en enclenchant la lampe UV." : selected.bio}
             hiddenText={`CODE SECRET : ${selected.secretCode} • ACCÈS NIVEAU OMEGA • ARCHIVES CONFIDENTIELLES`} uvColor="#D946EF" textSize="artist-carousel__bio-copy" /></div>
         </div>
-        <button type="button" className="artist-carousel__arrow" aria-label="Artiste suivant" aria-controls="artist-carousel-detail" onClick={() => move(1)}><ArrowRight size={24} aria-hidden="true" /></button>
       </div>
       <div className="artist-carousel__selector" role="group" aria-label="Choisir un artiste">
         {artists.map((artist, index) => <button key={artist.slug} type="button" aria-label={`Mettre ${index === 1 && hidden ? "Hidden Code" : artist.name} au premier plan`}

@@ -21,6 +21,9 @@
 .artist-carousel__live-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--studio-signal); }
 .artist-carousel__motion { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 44px; padding: 8px 0 8px 16px; color: #b2bba1; background: transparent; border: 0; cursor: pointer; font: .54rem/1.5 var(--studio-mono); text-transform: uppercase; }
 .artist-carousel__motion:hover { color: var(--studio-signal); }
+.artist-carousel__theatre { position: relative; }
+.artist-carousel__stage-controls { position: absolute; top: 44%; left: 50%; transform: translate(-50%,-50%); display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.artist-carousel__stage-controls > button { pointer-events: auto; }
 .artist-carousel__stage { position: relative; height: clamp(460px, 42vw, 550px); touch-action: pan-y pinch-zoom; user-select: none; cursor: grab; --carousel-drag: 0deg; }
 .artist-carousel__stage[data-dragging] { cursor: grabbing; }
 .artist-carousel__backdrop { position: absolute; width: 100%; text-align: center; left: 0; top: -3%; font: 400 clamp(170px, 30vw, 430px)/1 var(--studio-display); letter-spacing: .035em; color: transparent; -webkit-text-stroke: 1px #67734b24; pointer-events: none; }
@@ -45,7 +48,7 @@
 .artist-carousel__card-caption > div > span { display: block; color: #a7b48f; font: .45rem/1.5 var(--studio-mono); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
 .artist-carousel__card-caption strong { font: 400 clamp(2.1rem,3.5vw,3.1rem)/.95 var(--studio-display); color: #eff1e4; text-transform: uppercase; }
 .artist-carousel__card-star { flex: none; display: block; font: 300 37px/1 Arial,sans-serif; color: var(--studio-signal); }
-.artist-carousel__floor { position: absolute; left: 50%; bottom: 9%; width: min(1060px, 91%); height: 26%; transform: translateX(-50%); pointer-events: none; }
+.artist-carousel__floor { position: absolute; left: 50%; bottom: 3%; width: min(1060px, 91%); height: 26%; transform: translateX(-50%); pointer-events: none; }
 .artist-carousel__orbit-line { position: absolute; inset: 0; border: 1px solid #a8b85b3b; border-radius: 50%; box-shadow: 0 1px 0 #c6e06d08; }
 .artist-carousel__orbit-line--inner { inset: 18% 11%; border-color: #a8b85b1e; }
 .artist-carousel__ground-shadow { position: absolute; inset: 7% 19%; background: radial-gradient(ellipse at center,#000b 4%,#0006 30%,#0000 69%); transform: scaleX(.92); animation: artist-shadow 6.8s ease-in-out infinite; animation-play-state: paused; }
@@ -55,10 +58,10 @@
 .artist-carousel__stage-foot { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); display: flex; justify-content: space-between; gap: 20px; padding-bottom: 16px; pointer-events: none; color: #8a9478; font: .49rem/1.5 var(--studio-mono); letter-spacing: .04em; }
 .artist-carousel__stage-foot > span:last-child { display: flex; align-items: center; gap: 10px; }
 .artist-carousel__interface { position: relative; z-index: 1; }
-.artist-carousel__detail-row { display: grid; grid-template-columns: 60px minmax(0,1fr) 60px; align-items: center; gap: 36px; border-top: 1px solid #383d2f; padding-block: 29px 31px; }
-.artist-carousel__arrow { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; border: 1px solid #68744d; color: var(--studio-signal); background: #1d2414; cursor: pointer; transition: background .25s, color .25s, transform .25s; }
+.artist-carousel__detail-row { border-top: 1px solid #383d2f; padding-block: 29px 31px; }
+.artist-carousel__arrow { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; border: 1px solid #68744d; color: var(--studio-signal); background: #1a2114f5; box-shadow: 0 4px 20px #0003; cursor: pointer; transition: background .25s, color .25s, transform .25s; }
 .artist-carousel__arrow:hover { background: var(--studio-signal); color: #15190d; transform: translateY(-2px); }
-.artist-carousel__detail { display: grid; grid-template-columns: minmax(180px,.8fr) minmax(220px,1fr); align-items: center; gap: 32px; }
+.artist-carousel__detail { display: grid; grid-template-columns: minmax(180px,.8fr) minmax(220px,1fr); align-items: center; gap: 32px; max-width: 900px; margin-inline: auto; }
 .artist-carousel__index { display: flex; align-items: center; gap: 7px; color: #8f9b7b; font: .46rem/1.6 var(--studio-mono); letter-spacing: .025em; text-transform: uppercase; margin: 0 0 8px; }
 .artist-carousel__index > span { color: var(--studio-signal); }
 .artist-carousel__index > i { display: inline-block; width: 18px; height: 1px; background: #596446; margin-inline: 4px; }
@@ -103,7 +106,6 @@
   .artist-carousel__card-caption { padding: 15px 13px; }
   .artist-carousel__card-caption strong { font-size: 3.4vw; }
   .artist-carousel__card-star { font-size: 28px; }
-  .artist-carousel__detail-row { gap: 24px; grid-template-columns: 52px minmax(0,1fr) 52px; }
   .artist-carousel__arrow { width: 52px; height: 52px; }
   .artist-carousel__detail { gap: 18px; grid-template-columns: minmax(150px,.8fr) minmax(180px,1fr); }
   .artist-carousel__bio-copy { font-size: .81rem; }
@@ -121,8 +123,9 @@
   .artist-carousel__card-top { font-size: .38rem; padding-inline: 11px; }
   .artist-carousel__card-caption > div > span { font-size: .36rem; }
   .artist-carousel__stage-foot { font-size: .43rem; }
-  .artist-carousel__detail-row { gap: 18px; }
-  .artist-carousel__detail { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .artist-carousel__detail { grid-template-columns: minmax(0,1fr); gap: 12px; text-align: center; }
+  .artist-carousel__index { justify-content: center; }
+  .artist-carousel__bio { margin-inline: auto; }
   .artist-carousel__identity h2 { font-size: 2.7rem; }
   .artist-carousel__bio { min-height: 44px; }
   .artist-carousel__index { font-size: .43rem; }
@@ -159,18 +162,18 @@
   .artist-carousel__card-caption strong { font-size: clamp(1.9rem,8vw,2.7rem); }
   .artist-carousel__card-star { font-size: 29px; }
   .artist-carousel__surface { box-shadow: 3px 2px 0 #4c5232,5px 4px 0 #15180e,0 12px 23px #0005; }
-  .artist-carousel__floor { width: 115%; bottom: 12%; height: 20%; }
+  .artist-carousel__floor { width: 115%; bottom: 5%; height: 20%; }
   .artist-carousel__stage-foot { font-size: .36rem; padding-bottom: 16px; gap: 10px; }
   .artist-carousel__stage-foot > span:last-child { gap: 6px; }
   .artist-carousel__stage-foot svg { width: 13px; }
-  .artist-carousel__detail-row { grid-template-columns: 44px minmax(0,1fr) 44px; gap: 12px; padding-block: 23px; }
+  .artist-carousel__detail-row { padding-block: 23px; }
   .artist-carousel__arrow { width: 44px; height: 44px; }
   .artist-carousel__arrow svg { width: 20px; }
   .artist-carousel__detail { text-align: center; gap: 12px; }
   .artist-carousel__index { justify-content: center; flex-wrap: wrap; font-size: .38rem; gap: 5px; line-height: 1.8; }
   .artist-carousel__index > i { width: 8px; margin-inline: 0; }
   .artist-carousel__identity h2 { font-size: clamp(2.3rem,10vw,3rem); }
-  .artist-carousel__bio { min-height: 90px; align-items: start; }
+  .artist-carousel__bio { min-height: 42px; align-items: start; max-width: 320px; }
   .artist-carousel__bio-copy { font-size: .77rem; line-height: 1.65; }
   .artist-carousel__selector { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .artist-carousel__selector > button { min-height: 57px; font-size: 1.32rem; gap: 12px; padding: 14px 12px; }
@@ -189,7 +192,6 @@
   .artists-intro__bottom { flex-direction: column; gap: 10px; }
   .artists-intro__bottom .uv-text-container { max-width: 100%; }
   .artist-carousel { --carousel-card-width: 204px; }
-  .artist-carousel__detail-row { gap: 8px; }
   .artist-carousel__bio-copy { font-size: .73rem; }
   .artist-carousel__index { font-size: .35rem; }
 }
