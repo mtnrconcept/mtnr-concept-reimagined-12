@@ -13,6 +13,7 @@ interface UVSecretMessageProps {
   color?: string;
   size?: string;
   rotation?: number;
+  revealTargetId?: string;
 }
 
 export default function UVSecretMessage({
@@ -21,7 +22,8 @@ export default function UVSecretMessage({
   depth = "0.2",
   color = "#D2FF3F",
   size = "1.5rem",
-  rotation = 0
+  rotation = 0,
+  revealTargetId
 }: UVSecretMessageProps) {
   const messageRef = useRef<HTMLDivElement>(null);
   const { isTorchActive, mousePosition } = useTorch();
@@ -45,6 +47,23 @@ export default function UVSecretMessage({
       
       // Augmenter la distance d'activation
       const threshold = 200; 
+
+      // Only the designated clue controls its related panel. Hidden controls
+      // must not intercept clicks or remain in the keyboard focus order.
+      const revealTarget = revealTargetId ? document.getElementById(revealTargetId) : null;
+      if (revealTarget) {
+        const targetRect = revealTarget.getBoundingClientRect();
+        const targetDistance = Math.hypot(
+          mousePosition.x - (targetRect.left + targetRect.width / 2),
+          mousePosition.y - (targetRect.top + targetRect.height / 2),
+        );
+        const inView = targetRect.bottom > 0 && targetRect.top < window.innerHeight;
+        const hasFocus = revealTarget.contains(document.activeElement);
+        const revealed = hasFocus || (inView && targetDistance < threshold);
+        revealTarget.style.opacity = revealed ? '1' : '0';
+        revealTarget.style.visibility = revealed ? 'visible' : 'hidden';
+        revealTarget.style.pointerEvents = revealed ? 'auto' : 'none';
+      }
       
       // Show only when UV torch is close and in UV mode
       if (distance < threshold && uvMode) {
@@ -88,12 +107,6 @@ export default function UVSecretMessage({
           const vibrationY = Math.cos(time * 1.8) * 0.7;
           messageRef.current.style.transform = `translate(-50%, -50%) rotate(${rotation}deg) translate(${vibrationX}px, ${vibrationY}px)`;
           
-          // Rendre visible et interactif le bloc d'authentification
-          const authBlock = document.getElementById('uv-auth-block');
-          if (authBlock) {
-            authBlock.style.opacity = intensity.toFixed(2);
-            authBlock.style.pointerEvents = 'auto';
-          }
         }
       } else {
         // Hide when cursor is far
@@ -104,12 +117,6 @@ export default function UVSecretMessage({
           messageRef.current.style.textShadow = 'none';
           messageRef.current.style.transform = `translate(-50%, -50%) rotate(${rotation}deg)`;
           
-          // Masquer le bloc d'authentification quand on s'éloigne mais garder interactive
-          const authBlock = document.getElementById('uv-auth-block');
-          if (authBlock) {
-            authBlock.style.opacity = '0';
-            // On laisse pointerEvents à 'auto' pour permettre l'interaction même quand invisible
-          }
         }
       }
     };
@@ -124,7 +131,7 @@ export default function UVSecretMessage({
     return () => {
       window.removeEventListener('mousemove', handleVisibility);
     };
-  }, [isTorchActive, mousePosition, message, color, uvMode, rotation]);
+  }, [isTorchActive, mousePosition, message, color, uvMode, rotation, revealTargetId]);
 
   // Don't render anything if torch is off or not in UV mode
   if (!isTorchActive || !uvMode) return null;

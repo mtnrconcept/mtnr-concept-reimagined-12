@@ -1,381 +1,198 @@
-
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Check, Clock3, Mail, Pause, Play } from "lucide-react";
 import Footer from "@/components/Footer";
-import { StudioPageIntro } from "@/components/StudioEditorial";
+import { SessionPass } from "@/components/studio/SessionPass";
 import { studioEmail } from "@/lib/studio-brand";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { Slider } from "@/components/ui/slider";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Clock, Headphones, MessageSquare, User, ChevronRight, ChevronLeft } from "lucide-react";
+import { useStudioMotion } from "@/hooks/useStudioMotion";
+import { useAmbientMotion } from "@/hooks/useAmbientMotion";
+import "@/styles/booking-depth.css";
 
-const bookingFormSchema = z.object({
-  // Informations personnelles
-  blaze: z.string().max(120).min(2, {
-    message: "Votre blaze doit contenir au moins 2 caractères."
-  }),
-  email: z.string().email({
-    message: "Adresse email invalide."
-  }),
-  // Informations du projet
-  service: z.string({
-    required_error: "Veuillez sélectionner un type de prestation."
-  }),
-  duration: z.number().min(1, {
-    message: "Veuillez indiquer une durée approximative."
-  }),
-  description: z.string().max(1200, { message: "Maximum 1 200 caractères." }).min(10, {
-    message: "Veuillez ajouter une description d'au moins 10 caractères."
-  }),
-  // Options supplémentaires
-  trackCount: z.number().optional(),
-  additionalServices: z.array(z.string()).default([]),
-  urgentDelivery: z.boolean().default(false),
-  extraRevisions: z.boolean().default(false)
-});
+const services = [
+  { value: "recording", label: "Enregistrement studio" },
+  { value: "mixage", label: "Mixage" },
+  { value: "mastering", label: "Mastering" },
+  { value: "production", label: "Production musicale" },
+  { value: "beatmaking", label: "Beatmaking" },
+  { value: "location", label: "Location du studio" },
+] as const;
+type Service = typeof services[number]["value"];
+type ExtraService = "mixage" | "mastering";
+type BookingValues = {
+  blaze: string; email: string; service: Service | ""; duration: number;
+  description: string; trackCount: string; additionalServices: ExtraService[];
+  urgentDelivery: boolean; extraRevisions: boolean;
+};
+type FieldName = "blaze" | "email" | "service" | "description" | "duration" | "trackCount";
+type Errors = Partial<Record<FieldName, string>>;
+const extraLabels: Record<ExtraService, string> = { mixage: "Mixage", mastering: "Mastering" };
+const initialValues: BookingValues = {
+  blaze: "", email: "", service: "", duration: 60, description: "", trackCount: "1",
+  additionalServices: [], urgentDelivery: false, extraRevisions: false,
+};
 
-type BookingFormValues = z.infer<typeof bookingFormSchema>;
+function validateIdentity(values: BookingValues): Errors {
+  const errors: Errors = {};
+  const name = values.blaze.trim();
+  const email = values.email.trim();
+  if (name.length < 2 || name.length > 120) errors.blaze = "Indique un nom d’artiste ou un pseudo de 2 à 120 caractères.";
+  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email)) errors.email = "Indique une adresse e-mail valide, par exemple toi@exemple.com.";
+  if (!services.some(service => service.value === values.service)) errors.service = "Choisis la prestation principale de ton projet.";
+  return errors;
+}
+function validateProject(values: BookingValues): Errors {
+  const errors: Errors = {};
+  const tracks = Number(values.trackCount);
+  if (!Number.isInteger(values.duration) || values.duration < 30 || values.duration > 240 || values.duration % 15 !== 0) errors.duration = "Choisis une durée de 30 à 240 minutes, par pas de 15 minutes.";
+  if (values.service === "recording" && (!values.trackCount.trim() || !Number.isSafeInteger(tracks) || tracks < 1)) errors.trackCount = "Indique un nombre entier de morceaux, au moins 1.";
+  if (values.description.trim().length < 10) errors.description = "Décris ton projet en au moins 10 caractères.";
+  else if (values.description.length > 1200) errors.description = "Ton message peut contenir au maximum 1 200 caractères.";
+  return errors;
+}
+function durationLabel(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return hours ? `${hours} h${rest ? ` ${rest}` : ""}` : `${rest} min`;
+}
+function draftBody(values: BookingValues) {
+  const extras = values.additionalServices.filter(value => value !== values.service);
+  const details = [
+    `Nom / blaze : ${values.blaze.trim()}`, `Adresse e-mail : ${values.email.trim()}`,
+    `Prestation : ${services.find(service => service.value === values.service)?.label ?? "À préciser"}`,
+    `Durée estimée : ${values.duration} minutes`,
+    values.service === "recording" ? `Morceaux à enregistrer : ${values.trackCount}` : "",
+    extras.length ? `Services supplémentaires souhaités : ${extras.map(value => extraLabels[value]).join(", ")}` : "",
+    values.urgentDelivery ? "Livraison urgente souhaitée : 48 h, à confirmer avec le studio" : "",
+    values.extraRevisions ? "Révisions supplémentaires souhaitées : +2" : "",
+  ].filter(Boolean);
+  return [...details, "", "Mon projet :", values.description.trim(), "", "Merci de me confirmer les disponibilités et les modalités pour ce projet."].join("\n");
+}
 
 export default function Book() {
-  const [draftOpened, setDraftOpened] = useState(false);
-  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, []);
-  const [activeTab, setActiveTab] = useState("infos");
+  const [paused, setPaused] = useState(false);
+  const ambientRef = useAmbientMotion<HTMLDivElement>({ paused });
+  const motionRef = useStudioMotion<HTMLDivElement>();
+  const formRef = useRef<HTMLFormElement>(null);
+  const focusRequest = useRef<string | null>(null);
+  const [values, setValues] = useState<BookingValues>(initialValues);
+  const [step, setStep] = useState<1 | 2>(1);
+  const [errors, setErrors] = useState<Errors>({});
+  const [announcement, setAnnouncement] = useState("");
+  const [draftPrepared, setDraftPrepared] = useState(false);
 
-  // Valeurs par défaut du formulaire
-  const defaultValues: Partial<BookingFormValues> = {
-    blaze: "",
-    email: "",
-    duration: 60,
-    description: "",
-    trackCount: 1,
-    additionalServices: [],
-    urgentDelivery: false,
-    extraRevisions: false
-  };
+  useEffect(() => {
+    const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+    if (target) target.scrollIntoView({ block: "start", behavior: "instant" });
+    else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, []);
+  useEffect(() => {
+    const id = focusRequest.current;
+    if (!id) return;
+    const field = formRef.current?.querySelector<HTMLElement>(`#${id}`);
+    if (!field) return;
+    focusRequest.current = null;
+    field.focus({ preventScroll: true });
+    field.scrollIntoView({ block: id === "booking-step-heading" ? "start" : "center", behavior: "instant" });
+  }, [step, errors]);
 
-  const form = useForm<BookingFormValues>({
-    resolver: zodResolver(bookingFormSchema),
-    defaultValues
-  });
-
-  const watchService = form.watch("service");
-
-  function onSubmit(data: BookingFormValues) {
-    const services: Record<string, string> = { recording: "Enregistrement studio", mixage: "Mixage", mastering: "Mastering", production: "Production musicale", beatmaking: "Beatmaking", location: "Location du studio" };
-    const service = services[data.service] ?? data.service;
-    const body = [
-      `Blaze : ${data.blaze}`, `Adresse e-mail : ${data.email}`,
-      `Prestation : ${service}`, `Durée estimée : ${data.duration} minutes`,
-      data.service === "recording" && data.trackCount ? `Morceaux : ${data.trackCount}` : "",
-      data.additionalServices.length ? `Options : ${data.additionalServices.join(", ")}` : "",
-      data.urgentDelivery ? "Livraison urgente souhaitée" : "",
-      data.extraRevisions ? "Révisions supplémentaires souhaitées" : "",
-      "", data.description,
-    ].join("\n");
-    setDraftOpened(true);
-    window.location.href = `mailto:${studioEmail}?subject=${encodeURIComponent("Demande de session MTNR Studio")}&body=${encodeURIComponent(body)}`;
+  function updateValue<K extends keyof BookingValues>(name: K, value: BookingValues[K]) {
+    setValues(current => ({ ...current, [name]: value }));
+    setDraftPrepared(false);
+    if (name in errors) setErrors(current => ({ ...current, [name]: undefined }));
+  }
+  function changeService(service: BookingValues["service"]) {
+    setValues(current => ({ ...current, service, additionalServices: current.additionalServices.filter(extra => extra !== service) }));
+    setErrors(current => ({ ...current, service: undefined }));
+    setDraftPrepared(false);
+  }
+  function toggleExtra(service: ExtraService, selected: boolean) {
+    setValues(current => ({ ...current, additionalServices: selected
+      ? [...current.additionalServices.filter(extra => extra !== service), service]
+      : current.additionalServices.filter(extra => extra !== service) }));
+    setDraftPrepared(false);
+  }
+  function identityErrors() {
+    const next = validateIdentity(values);
+    const email = formRef.current?.querySelector<HTMLInputElement>("#booking-email");
+    if (email?.validity.typeMismatch) next.email = "Indique une adresse e-mail valide, par exemple toi@exemple.com.";
+    return next;
+  }
+  function reportErrors(next: Errors, targetStep: 1 | 2) {
+    const order: FieldName[] = targetStep === 1 ? ["blaze", "email", "service"] : ["duration", "trackCount", "description"];
+    const first = order.find(field => next[field]);
+    focusRequest.current = first ? `booking-${first}` : "booking-step-heading";
+    setErrors(next); setStep(targetStep);
+    setAnnouncement(`Vérifie ${Object.keys(next).length > 1 ? "les champs indiqués" : "le champ indiqué"} avant de continuer.`);
+  }
+  function goToDetails() {
+    const next = identityErrors();
+    if (Object.keys(next).length) { reportErrors(next, 1); return; }
+    focusRequest.current = "booking-step-heading";
+    setErrors({}); setStep(2);
+    setAnnouncement("Étape 2 sur 2 : ton projet. Tes informations sont conservées.");
+  }
+  function goBack() {
+    focusRequest.current = "booking-step-heading";
+    setErrors({}); setStep(1);
+    setAnnouncement("Étape 1 sur 2 : tes informations. Les détails de ton projet sont conservés.");
+  }
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (step === 1) { goToDetails(); return; }
+    const identity = identityErrors();
+    if (Object.keys(identity).length) { reportErrors(identity, 1); return; }
+    const project = validateProject(values);
+    if (Object.keys(project).length) { reportErrors(project, 2); return; }
+    setErrors({}); setDraftPrepared(true); setAnnouncement("");
+    window.location.href = `mailto:${studioEmail}?subject=${encodeURIComponent("Demande de session MTNR Studio")}&body=${encodeURIComponent(draftBody(values))}`;
   }
 
-  async function handleNextStep() {
-    if (await form.trigger(["blaze", "email", "service"], { shouldFocus: true })) setActiveTab("details");
-  }
+  const currentService = services.find(service => service.value === values.service)?.label;
+  const extras = values.additionalServices.filter(extra => extra !== values.service);
+  const optionCount = extras.length + Number(values.urgentDelivery) + Number(values.extraRevisions);
+  const fieldError = (field: FieldName) => errors[field] ? <p id={`booking-${field}-error`} className="booking-field-error">{errors[field]}</p> : null;
 
-  return <div className="studio-site studio-inner">
-    <main id="main-content" tabIndex={-1}>
-      <StudioPageIntro number="04" label="La Cave / Sessions" title="Ta prochaine prise." image="/media/cave-staircase.webp">
-        <p>Décris ta session ou ta prestation. Le studio pourra te répondre sur les disponibilités.</p>
-      </StudioPageIntro>
-      <div className="studio-width studio-inner__body studio-book__body">
-        <div className="studio-panel">
-          <h2 className="studio-subhead">Prépare ta demande.</h2>
-          <p className="studio-form-note mb-5">Deux étapes pour préparer ton e-mail. Aucune réservation n’est confirmée par ce formulaire.</p>
-            <Tabs value={activeTab} onValueChange={value => { if (value === "infos") setActiveTab(value); else void handleNextStep(); }} className="w-full">
-              <TabsList className="grid grid-cols-2 w-full mb-8 bg-black/50 border border-yellow-400/30">
-                <TabsTrigger value="infos" className="data-[state=active]:bg-yellow-400 data-[state=active]:text-black">
-                  01 / Informations
-                </TabsTrigger>
-                <TabsTrigger value="details" className="data-[state=active]:bg-yellow-400 data-[state=active]:text-black">
-                  02 / Ton projet
-                </TabsTrigger>
-              </TabsList>
-              
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  <TabsContent value="infos" className="mt-0">
-                    <div className="space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormField control={form.control} name="blaze" render={({ field }) => 
-                          <FormItem>
-                            <FormLabel className="text-yellow-400 flex items-center gap-2">
-                              <User className="h-4 w-4" /> Votre blaze
-                            </FormLabel>
-                            <FormControl>
-                              <Input placeholder="Nom d'artiste ou pseudo" autoComplete="nickname" maxLength={120} {...field} className="bg-transparent border-yellow-400/50 focus:border-yellow-400 text-white" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        } />
-                        
-                        <FormField control={form.control} name="email" render={({ field }) => 
-                          <FormItem>
-                            <FormLabel className="text-yellow-400 flex items-center gap-2">
-                              Email
-                            </FormLabel>
-                            <FormControl>
-                              <Input placeholder="email@exemple.com" type="email" autoComplete="email" maxLength={254} {...field} className="bg-transparent border-yellow-400/50 focus:border-yellow-400 text-white" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        } />
-                      </div>
-                      
-                      <FormField control={form.control} name="service" render={({ field }) => 
-                        <FormItem>
-                          <FormLabel className="text-yellow-400 flex items-center gap-2">
-                            <Headphones className="h-4 w-4" /> Type de prestation
-                          </FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger className="bg-transparent border-yellow-400/50 text-white focus:border-yellow-400">
-                                <SelectValue placeholder="Sélectionnez une prestation" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent className="bg-black/90 border-yellow-400/50 text-white">
-                              <SelectItem value="recording">Enregistrement studio</SelectItem>
-                              <SelectItem value="mixage">Mixage</SelectItem>
-                              <SelectItem value="mastering">Mastering</SelectItem>
-                              <SelectItem value="production">Production musicale</SelectItem>
-                              <SelectItem value="beatmaking">Beatmaking</SelectItem>
-                              <SelectItem value="location">Location du studio</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      } />
-                      
-                      <div className="pt-4">
-                        <Button type="button" onClick={handleNextStep} className="studio-button studio-button--primary w-full">
-                          <span>Étape suivante</span> <ChevronRight className="h-5 w-5" aria-hidden="true" />
-                        </Button>
-                      </div>
-                    </div>
-                  </TabsContent>
-                  
-                  <TabsContent value="details" className="mt-0">
-                    <div className="space-y-6">
-                      {watchService === "recording" && 
-                        <FormField control={form.control} name="trackCount" render={({ field }) => 
-                          <FormItem>
-                            <FormLabel className="text-yellow-400 flex items-center gap-2">
-                              <span>Nombre de morceaux à enregistrer</span>
-                            </FormLabel>
-                            <FormControl>
-                              <Input 
-                                type="number" 
-                                min="1" 
-                                {...field} 
-                                onChange={e => field.onChange(parseInt(e.target.value) || 1)} 
-                                className="bg-transparent border-yellow-400/50 focus:border-yellow-400 text-white" 
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        } />
-                      }
-                      
-                      <FormField 
-                        control={form.control} 
-                        name="duration" 
-                        render={({ field: { value, onChange, ...fieldProps } }) => 
-                          <FormItem>
-                            <FormLabel className="text-yellow-400 flex items-center gap-2">
-                              <Clock className="h-4 w-4" /> Durée estimée (minutes)
-                            </FormLabel>
-                            <div className="space-y-2">
-                              <div className="flex items-center gap-4">
-                                <FormControl className="flex-1">
-                                  <Slider 
-                                    aria-label="Durée estimée en minutes"
-                                    aria-valuetext={`${value || 60} minutes`}
-                                    min={30} 
-                                    max={240} 
-                                    step={15} 
-                                    value={[value || 60]} 
-                                    onValueChange={vals => onChange(vals[0])} 
-                                    className="py-4" 
-                                    {...fieldProps} 
-                                  />
-                                </FormControl>
-                                <span className="w-16 text-center font-mono bg-black/30 py-1 px-2 rounded border border-yellow-400/30">
-                                  {value || 60}m
-                                </span>
-                              </div>
-                            </div>
-                            <FormMessage />
-                          </FormItem>
-                        } 
-                      />
-                      
-                      <FormField 
-                        control={form.control} 
-                        name="additionalServices" 
-                        render={() => 
-                          <FormItem>
-                            <div className="mb-4">
-                              <FormLabel className="text-yellow-400 flex items-center gap-2">Services supplémentaires</FormLabel>
-                              <FormDescription className="text-gray-400 text-sm">
-                                Sélectionnez les services additionnels dont vous avez besoin
-                              </FormDescription>
-                            </div>
-                            
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                              {watchService !== "mixage" && 
-                                <FormField 
-                                  control={form.control} 
-                                  name="additionalServices" 
-                                  render={({ field }) => 
-                                    <FormItem className="flex flex-row items-center space-x-3 space-y-0">
-                                      <FormControl>
-                                        <Checkbox 
-                                          checked={field.value?.includes('mixage')} 
-                                          onCheckedChange={checked => {
-                                            return checked 
-                                              ? field.onChange([...field.value, 'mixage']) 
-                                              : field.onChange(field.value?.filter(value => value !== 'mixage'));
-                                          }} 
-                                          className="border-yellow-400/70 data-[state=checked]:bg-yellow-400 data-[state=checked]:text-black" 
-                                        />
-                                      </FormControl>
-                                      <FormLabel className="text-sm font-normal">
-                                        Mixage inclus
-                                      </FormLabel>
-                                    </FormItem>
-                                  } 
-                                />
-                              }
-                              
-                              {watchService !== "mastering" && 
-                                <FormField 
-                                  control={form.control} 
-                                  name="additionalServices" 
-                                  render={({ field }) => 
-                                    <FormItem className="flex flex-row items-center space-x-3 space-y-0">
-                                      <FormControl>
-                                        <Checkbox 
-                                          checked={field.value?.includes('mastering')} 
-                                          onCheckedChange={checked => {
-                                            return checked 
-                                              ? field.onChange([...field.value, 'mastering']) 
-                                              : field.onChange(field.value?.filter(value => value !== 'mastering'));
-                                          }} 
-                                          className="border-yellow-400/70 data-[state=checked]:bg-yellow-400 data-[state=checked]:text-black" 
-                                        />
-                                      </FormControl>
-                                      <FormLabel className="text-sm font-normal">
-                                        Mastering inclus
-                                      </FormLabel>
-                                    </FormItem>
-                                  } 
-                                />
-                              }
-                              
-                              <FormField 
-                                control={form.control} 
-                                name="urgentDelivery" 
-                                render={({ field }) => 
-                                  <FormItem className="flex flex-row items-center space-x-3 space-y-0">
-                                    <FormControl>
-                                      <Checkbox 
-                                        checked={field.value} 
-                                        onCheckedChange={field.onChange} 
-                                        className="border-yellow-400/70 data-[state=checked]:bg-yellow-400 data-[state=checked]:text-black" 
-                                      />
-                                    </FormControl>
-                                    <FormLabel className="text-sm font-normal">
-                                      Livraison urgente (48h)
-                                    </FormLabel>
-                                  </FormItem>
-                                } 
-                              />
-                              
-                              <FormField 
-                                control={form.control} 
-                                name="extraRevisions" 
-                                render={({ field }) => 
-                                  <FormItem className="flex flex-row items-center space-x-3 space-y-0">
-                                    <FormControl>
-                                      <Checkbox 
-                                        checked={field.value} 
-                                        onCheckedChange={field.onChange} 
-                                        className="border-yellow-400/70 data-[state=checked]:bg-yellow-400 data-[state=checked]:text-black" 
-                                      />
-                                    </FormControl>
-                                    <FormLabel className="text-sm font-normal">
-                                      Révisions supplémentaires (+2)
-                                    </FormLabel>
-                                  </FormItem>
-                                } 
-                              />
-                            </div>
-                            <FormMessage />
-                          </FormItem>
-                        } 
-                      />
-                      
-                      <FormField 
-                        control={form.control} 
-                        name="description" 
-                        render={({ field }) => 
-                          <FormItem>
-                            <FormLabel className="text-yellow-400 flex items-center gap-2">
-                              <MessageSquare className="h-4 w-4" /> Description du projet
-                            </FormLabel>
-                            <FormControl>
-                              <Textarea 
-                                placeholder="Décrivez votre projet musical, vos influences, vos besoins spécifiques…"
-                                maxLength={1200}
-                                className="resize-none min-h-[120px] bg-transparent border-yellow-400/50 focus:border-yellow-400 text-white" 
-                                {...field} 
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        } 
-                      />
-                      
-                      <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                        <Button 
-                          type="button" 
-                          onClick={() => setActiveTab("infos")} 
-                          className="studio-button studio-button--ghost w-full sm:w-auto"
-                        >
-                          <ChevronLeft className="h-5 w-5" aria-hidden="true" /><span>Retour</span>
-                        </Button>
-                        
-                        <Button 
-                          type="submit" 
-                          className="studio-button studio-button--primary w-full sm:w-auto"
-                        >
-                          <span>Ouvrir mon application e-mail</span>
-                        </Button>
-                      </div>
-                      <p className="studio-form-note">Relis puis envoie le brouillon dans ton application e-mail. Si elle ne s’ouvre pas, écris à <a className="studio-contact-inline" href={`mailto:${studioEmail}`}>{studioEmail}</a>.</p>
-                      {draftOpened && <p className="studio-form-note" role="status">Aucune demande n’a été envoyée par le site.</p>}
-                    </div>
-                  </TabsContent>
-                </form>
-              </Form>
-            </Tabs>
+  return <div ref={ambientRef} className="studio-site studio-inner booking-page" data-book-paused={paused}>
+    <div ref={motionRef}><main id="main-content" tabIndex={-1}>
+      <header className="booking-hero"><div className="booking-hero__grid" aria-hidden="true" /><div className="studio-width">
+        <div className="booking-hero__topline"><p className="studio-kicker"><span>04 /</span> La Cave / Sessions</p><span>UNE IDÉE. UNE PRISE. TA SIGNATURE.</span><button type="button" className="booking-motion-toggle" onClick={() => setPaused(current => !current)} aria-pressed={paused} aria-label={paused ? "Reprendre les animations" : "Mettre toutes les animations en pause"}>{paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}<span>{paused ? "Reprendre" : "Animations"}</span></button></div>
+        <div className="booking-hero__layout"><div className="booking-hero__copy"><p className="booking-eyebrow"><i /> LE SON COMMENCE ICI.</p><h1>Ta<br /><span className="booking-outline">prochaine</span><br /><span className="booking-neon" data-ambient>prise.<span aria-hidden="true" className="booking-neon__glow">prise.</span></span></h1><p className="booking-hero__lede">Une voix à poser. Un morceau à finir.<br />Un univers à construire.<br /><strong>Raconte-nous ce que tu as en tête.</strong></p><div className="studio-actions"><a href="#booking-request" className="studio-button studio-button--primary">Préparer ma demande <ArrowDown size={17} aria-hidden="true" /></a><Link to="/what-we-do" className="booking-inline-link">Le studio <ArrowUpRight size={16} aria-hidden="true" /></Link></div></div>
+          <div className="booking-hero__art"><div className="booking-paint" data-parallax="-0.1" data-ambient aria-hidden="true"><img src="/media/studio-paint-splash-1024.webp" srcSet="/media/studio-paint-splash-640.webp 640w, /media/studio-paint-splash-1024.webp 1024w" sizes="(max-width: 600px) 100vw, 55vw" width="1024" height="683" alt="" decoding="async" draggable={false} /></div><SessionPass /></div>
+        </div><div className="booking-hero__bottom"><span>GENÈVE ↔ FRANCE</span><span>DU BRIEF À LA CABINE.</span><span>DEUX ÉTAPES POUR EN PARLER. ↘</span></div>
+      </div></header>
+
+      <section id="booking-request" className="booking-request" aria-labelledby="booking-request-title"><div className="studio-width">
+        <div className="booking-section-heading"><div><p className="booking-eyebrow"><span>01 /</span> PRÉPARONS LE TERRAIN</p><h2 id="booking-request-title">Ton prochain<br /><em>point de départ.</em></h2></div><p>Deux étapes pour préparer ton e-mail.<br />Le studio te répondra sur les disponibilités.<br /><strong>Aucun créneau n’est réservé ici.</strong></p></div>
+        <div className="booking-layout"><div className="booking-form-shell">
+          <nav className="booking-steps" aria-label="Étapes de la demande"><ol><li className={step === 1 ? "is-current" : "is-complete"}><button type="button" aria-current={step === 1 ? "step" : undefined} onClick={step === 2 ? goBack : undefined}><span>{step === 2 ? <Check size={17} aria-hidden="true" /> : "01"}</span><span>Tes informations<small>Qui porte le projet ?</small></span></button></li><li className={step === 2 ? "is-current" : ""}><button type="button" aria-current={step === 2 ? "step" : undefined} onClick={step === 1 ? goToDetails : undefined}><span>02</span><span>Ton projet<small>Ce qu’on va créer.</small></span></button></li></ol></nav>
+          <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
+          <form ref={formRef} noValidate onSubmit={handleSubmit} aria-describedby="booking-draft-note">
+            <div className="booking-form-heading"><span>ÉTAPE {step} / 2</span><h3 id="booking-step-heading" tabIndex={-1}>{step === 1 ? "Fais les présentations." : "Donne-nous le ton."}</h3><p>{step === 1 ? "Ton nom, ton contact, le point de départ de la session." : "La durée, les détails et les petits plus qui comptent."}</p></div>
+            {step === 1 ? <div className="booking-fields">
+              <div className="booking-fields__pair"><div className="booking-field"><label htmlFor="booking-blaze">Nom d’artiste / blaze <span>*</span></label><input id="booking-blaze" name="blaze" type="text" autoComplete="nickname" placeholder="Ton nom ou ton pseudo" required minLength={2} maxLength={120} value={values.blaze} onChange={event => updateValue("blaze", event.target.value)} aria-invalid={Boolean(errors.blaze)} aria-describedby={errors.blaze ? "booking-blaze-error" : undefined} />{fieldError("blaze")}</div><div className="booking-field"><label htmlFor="booking-email">Adresse e-mail <span>*</span></label><input id="booking-email" name="email" type="email" autoComplete="email" inputMode="email" placeholder="toi@exemple.com" required maxLength={254} value={values.email} onChange={event => updateValue("email", event.target.value)} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "booking-email-error" : undefined} />{fieldError("email")}</div></div>
+              <div className="booking-field"><label htmlFor="booking-service">Prestation principale <span>*</span></label><select id="booking-service" name="service" required value={values.service} onChange={event => changeService(event.target.value as BookingValues["service"])} aria-invalid={Boolean(errors.service)} aria-describedby={`booking-service-help${errors.service ? " booking-service-error" : ""}`}><option value="">Choisir une prestation</option>{services.map(service => <option key={service.value} value={service.value}>{service.label}</option>)}</select><p className="booking-field-help" id="booking-service-help">Tu pourras ajouter le mixage ou le mastering à l’étape suivante.</p>{fieldError("service")}</div>
+              <div className="booking-form-actions booking-form-actions--next"><span>* Champs obligatoires</span><button type="submit" className="studio-button studio-button--primary">Parler de mon projet <ArrowRight size={17} aria-hidden="true" /></button></div>
+            </div> : <div className="booking-fields">
+              <div className="booking-field booking-duration"><div className="booking-duration__heading"><label htmlFor="booking-duration"><Clock3 size={17} aria-hidden="true" /> Durée estimée <span>*</span></label><output htmlFor="booking-duration">{durationLabel(values.duration)}</output></div><input id="booking-duration" name="duration" type="range" min={30} max={240} step={15} value={values.duration} onChange={event => updateValue("duration", Number(event.target.value))} aria-valuetext={`${values.duration} minutes`} aria-invalid={Boolean(errors.duration)} aria-describedby={`booking-duration-help${errors.duration ? " booking-duration-error" : ""}`} /><div className="booking-duration__scale"><span>30 min</span><span>2 h</span><span>4 h</span></div><p className="booking-field-help" id="booking-duration-help">Une estimation pour démarrer la discussion. De 30 min à 4 h, par pas de 15 min.</p>{fieldError("duration")}</div>
+              {values.service === "recording" && <div className="booking-field booking-track-count"><label htmlFor="booking-trackCount">Nombre de morceaux à enregistrer <span>*</span></label><input id="booking-trackCount" name="trackCount" type="number" inputMode="numeric" min={1} step={1} required value={values.trackCount} onChange={event => updateValue("trackCount", event.target.value)} aria-invalid={Boolean(errors.trackCount)} aria-describedby={errors.trackCount ? "booking-trackCount-error" : undefined} />{fieldError("trackCount")}</div>}
+              <fieldset className="booking-options"><legend>Les petits plus <span>Facultatif</span></legend><p>Indique tes besoins. Les modalités seront confirmées avec le studio.</p><div>
+                {values.service !== "mixage" && <label><input type="checkbox" name="additionalServices" value="mixage" checked={extras.includes("mixage")} onChange={event => toggleExtra("mixage", event.target.checked)} /><span>Mixage en complément</span></label>}
+                {values.service !== "mastering" && <label><input type="checkbox" name="additionalServices" value="mastering" checked={extras.includes("mastering")} onChange={event => toggleExtra("mastering", event.target.checked)} /><span>Mastering en complément</span></label>}
+                <label><input type="checkbox" name="urgentDelivery" checked={values.urgentDelivery} onChange={event => updateValue("urgentDelivery", event.target.checked)} /><span>Livraison urgente <small>48 h souhaitées</small></span></label>
+                <label><input type="checkbox" name="extraRevisions" checked={values.extraRevisions} onChange={event => updateValue("extraRevisions", event.target.checked)} /><span>Révisions supplémentaires <small>+2 révisions</small></span></label>
+              </div></fieldset>
+              <div className="booking-field"><label htmlFor="booking-description">Raconte ton projet <span>*</span></label><textarea id="booking-description" name="description" rows={6} minLength={10} maxLength={1200} required placeholder="Le morceau, tes influences, ce que tu veux créer, les détails qui comptent…" value={values.description} onChange={event => updateValue("description", event.target.value)} aria-invalid={Boolean(errors.description)} aria-describedby={`booking-description-help${errors.description ? " booking-description-error" : ""}`} /><div className="booking-field-meta"><p id="booking-description-help">Entre 10 et 1 200 caractères.</p><span>{values.description.length} / 1 200</span></div>{fieldError("description")}</div>
+              <details className="booking-message-preview"><summary>Relire le texte de mon e-mail <ArrowDown size={14} aria-hidden="true" /></summary><textarea readOnly rows={9} value={draftBody(values)} aria-label="Texte du brouillon de demande" /><p>Tu peux aussi copier ce texte et écrire à <a href={`mailto:${studioEmail}`}>{studioEmail}</a>.</p></details>
+              <div className="booking-form-actions"><button type="button" className="booking-back" onClick={goBack}><ArrowLeft size={16} aria-hidden="true" /> Retour</button><button type="submit" className="studio-button studio-button--primary">Ouvrir mon application e-mail <Mail size={17} aria-hidden="true" /></button></div>
+              {draftPrepared && <div className="booking-draft-status" role="status"><Mail size={21} aria-hidden="true" /><div><strong>Le brouillon est prêt.</strong><p>Si ton application e-mail s’est ouverte, relis puis envoie ta demande. Le site n’a rien envoyé et aucun créneau n’est confirmé.</p></div></div>}
+            </div>}
+            <p id="booking-draft-note" className="booking-draft-note"><Mail size={15} aria-hidden="true" /><span>Ce formulaire prépare un brouillon dans ton application e-mail. Tu gardes la main sur son envoi.</span></p>
+          </form>
         </div>
-      </div>
-    </main>
-    <Footer />
+        <aside className="booking-summary" aria-labelledby="booking-summary-title"><div className="booking-summary__heading"><AudioLines size={27} strokeWidth={1.3} aria-hidden="true" /><span>LE BRIEF / EN PRÉPARATION</span></div><h3 id="booking-summary-title">Ton projet,<br /><em>en quelques lignes.</em></h3><dl><div><dt>Prestation</dt><dd>{currentService ?? "À choisir"}</dd></div><div><dt>Durée envisagée</dt><dd>{durationLabel(values.duration)}</dd></div>{values.service === "recording" && <div><dt>Morceaux</dt><dd>{Number.isSafeInteger(Number(values.trackCount)) && Number(values.trackCount) > 0 ? values.trackCount : "À préciser"}</dd></div>}<div><dt>Options</dt><dd>{optionCount ? <ul>{extras.map(extra => <li key={extra}>{extraLabels[extra]}</li>)}{values.urgentDelivery && <li>Urgence : 48 h souhaitées</li>}{values.extraRevisions && <li>2 révisions supplémentaires</li>}</ul> : "Aucune pour le moment"}</dd></div></dl><div className="booking-summary__next"><span>ET ENSUITE ?</span><ol><li><span>01</span>Tu relis et envoies ton e-mail.</li><li><span>02</span>Le studio te répond.</li><li><span>03</span>Vous confirmez les modalités ensemble.</li></ol></div><p className="booking-summary__note">Cette demande ne confirme ni disponibilité, ni tarif, ni réservation.</p><Link to="/contact" className="booking-summary__contact">Une question avant ? <ArrowUpRight size={16} aria-hidden="true" /></Link></aside>
+        </div>
+      </div></section>
+      <section className="booking-outro studio-width"><span aria-hidden="true">✳</span><div><p>TOUT COMMENCE PAR UN ÉCHANGE.</p><h2>Le reste se joue<br /><em>dans la Cave.</em></h2></div><Link to="/artists" className="booking-inline-link">Rencontrer le collectif <ArrowUpRight size={17} aria-hidden="true" /></Link></section>
+    </main></div><Footer />
   </div>;
 }

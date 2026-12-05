@@ -76,8 +76,9 @@ export default function ContactPageSecrets() {
         gap: '8px',
         maxWidth: '250px',
         opacity: 0, /* Commence invisible */
+        visibility: 'hidden',
         transition: 'opacity 0.3s ease-out',
-        pointerEvents: 'auto' /* Permettre l'interaction avec le bloc */
+        pointerEvents: 'none'
       }} id="uv-auth-block">
         <p style={{ color: "#D2FF3F", fontSize: "14px", fontWeight: "bold", marginBottom: "5px" }}>
           Secret Mixtape Access 
@@ -87,6 +88,7 @@ export default function ContactPageSecrets() {
         </p>
         <Input 
           type="text"
+          aria-label="Code de la mixtape"
           value={codeInput}
           onChange={(e) => setCodeInput(e.target.value)}
           className="h-8 text-sm bg-black/50 border-yellow-400 text-white"
@@ -255,6 +257,7 @@ export default function ContactPageSecrets() {
         color="transparent"
         size="1.5rem"
         rotation={0}
+        revealTargetId="uv-auth-block"
       />
     </>
   );
