@@ -54,7 +54,13 @@ export default function WhatWeDo() {
   const [paused, setPaused] = useState(false);
   const ambientRef = useAmbientMotion<HTMLDivElement>({ paused });
   const motionRef = useStudioMotion<HTMLDivElement>();
-  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, []);
+  useEffect(() => {
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target) {
+      target.closest("[data-reveal]")?.classList.add("is-revealed");
+      target.scrollIntoView({ block: "start", behavior: "instant" });
+    } else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, []);
 
   return <div ref={ambientRef} className="studio-site studio-inner lab-page">
     <div ref={motionRef}>

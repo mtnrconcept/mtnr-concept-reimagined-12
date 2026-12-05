@@ -133,9 +133,18 @@
 .lab-page[data-ambient-enabled="false"] [data-parallax] { --parallax-y: 0px !important; }
 .lab-page[data-ambient-enabled="false"] .studio-console__rig { --scene-x: 0; --scene-y: 0; --scene-scroll: 0px; transition: none; }
 .lab-page[data-ambient-enabled="false"] .lab-service__shell { transform: none; transition: none; }
+.lab-page[data-ambient-enabled="false"] [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+.lab-page[data-ambient-enabled="false"] *, .lab-page[data-ambient-enabled="false"] *::before, .lab-page[data-ambient-enabled="false"] *::after { animation-play-state: paused !important; }
 .uv-mode-active .lab-hero { background-color: #101a1b; }
 .uv-mode-active .lab-service { border-color: #607265; background: #121f1e; }
 .uv-mode-active .lab-booking { background-color: #101a1b; }
+.uv-mode-active .lab-page h1, .uv-mode-active .lab-page h2, .uv-mode-active .lab-page h3 { animation: none !important; }
+.uv-mode-active .lab-manifesto h2, .uv-mode-active .lab-values h3 { color: #1b2515 !important; text-shadow: none !important; }
+.uv-mode-active .lab-chain { background: #142119 !important; box-shadow: none !important; backdrop-filter: none; border-color: #526d40; }
+.uv-mode-active .lab-chain a { color: #d7ecc8 !important; text-shadow: none !important; border-color: #526d4055; }
+.uv-mode-active .lab-chain a > span:first-child { color: #a4b692; }
+.uv-mode-active .lab-chain a:focus-visible { outline-color: #d7ecc8; }
+.uv-mode-active .lab-booking__note .studio-button { background: #1c2b12 !important; color: #edf7de !important; text-shadow: none !important; box-shadow: none !important; border-color: #1c2b12 !important; }
 @keyframes lab-neon-flicker { 0%,35%,48%,65%,78%,100% { opacity: .82; } 40%,44% { opacity: .24; } 70%,74% { opacity: .48; } }
 @keyframes lab-paint-burst { from { opacity: .25; transform: scale(.78) rotate(-9deg); } to { opacity: 1; transform: scale(1) rotate(0deg); } }
 
