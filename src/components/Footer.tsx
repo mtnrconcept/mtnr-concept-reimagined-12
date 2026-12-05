@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { StudioLink } from "./StudioEditorial";
-import { studioEmail, studioNav } from "@/lib/studio-brand";
+import { studioEmail, studioLogo, studioNav } from "@/lib/studio-brand";
 
 export default function Footer() {
   return <footer className="studio-footer">
@@ -9,7 +9,7 @@ export default function Footer() {
       <div className="studio-footer__top">
         <div>
           <p className="studio-kicker"><span>●</span> La Cave / Genève–France</p>
-          <Link to="/" aria-label="MTNR Studio, accueil" className="studio-footer__wordmark">MTNR<span>.</span></Link>
+          <Link to="/" aria-label="MTNR Studio, accueil" className="studio-footer__wordmark"><img src={studioLogo} alt="" width="500" height="500" loading="lazy" /><span>MTNR<b>.</b></span></Link>
           <p>Un studio indépendant. Un collectif. Du son sans vernis.</p>
         </div>
         <div className="studio-footer__links">

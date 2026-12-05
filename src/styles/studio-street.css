@@ -1,0 +1,179 @@
+@font-face {
+  font-family: "Black Ops One";
+  src: url("/fonts/black-ops-one-latin-400.woff2") format("woff2");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Permanent Marker";
+  src: url("/fonts/permanent-marker-latin-400.woff2") format("woff2");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+
+:root {
+  --studio-ink: #090909;
+  --studio-panel: #191919;
+  --studio-paper: #f2f0e9;
+  --studio-muted: #bdbbb4;
+  --studio-rule: #40403c;
+  --studio-signal: #ffd400;
+  --studio-display: "Black Ops One", "Bebas Neue", Impact, sans-serif;
+  --studio-tag: "Permanent Marker", "Bebas Neue", sans-serif;
+  --studio-wall:
+    radial-gradient(ellipse at 82% 16%, #ffcf001b 0%, transparent 37%),
+    radial-gradient(circle at center, #eeede416 0 .65px, transparent .95px),
+    repeating-linear-gradient(0deg, transparent 0 8px, #ffffff05 8px 9px, transparent 9px 14px);
+}
+
+.studio-nav { background-color: #090909f5; border-bottom: 2px solid var(--studio-signal); }
+.studio-nav__row { gap: clamp(10px, 2vw, 24px); }
+.studio-brand { gap: 7px; }
+.studio-brand__logo { width: 43px; height: 43px; background: #000; object-fit: contain; flex: none; }
+.studio-brand__mark { font-family: var(--studio-display); font-size: clamp(1.15rem, 2.65vw, 2rem); letter-spacing: -.035em; }
+.studio-brand__caption { color: #c7c7bd; }
+.studio-nav__links li > a:hover,
+.studio-nav__links li > a[aria-current="page"] { color: var(--studio-signal); }
+
+.studio-site .studio-kicker, .studio-footer .studio-kicker { color: #dddad0; }
+.studio-kicker > span {
+  display: inline-block;
+  background: var(--studio-signal);
+  color: var(--studio-ink);
+  padding: .06em .48em;
+  margin-right: .22em;
+  transform: skew(-7deg);
+}
+.studio-finale .studio-kicker > span { color: var(--studio-signal); background: var(--studio-ink); }
+.studio-button--primary {
+  box-shadow: 4px 4px 0 #707067;
+  border-color: #ffe54f;
+}
+.studio-button--ghost, .studio-button--text { border-color: #838078; }
+
+.studio-hero {
+  position: relative;
+  isolation: isolate;
+  background: var(--studio-wall), #0b0b0b;
+  background-size: auto, 6px 6px, auto;
+}
+.studio-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 100%;
+  background: linear-gradient(156deg, transparent 0 73%, #faf4e309 73% 73.4%, transparent 73.4% 75%, #fbd20015 75% 76.25%, transparent 76.25%);
+  pointer-events: none;
+}
+.studio-hero__top { border-color: #77736a; }
+.studio-hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); gap: clamp(22px, 4vw, 67px); }
+.studio-hero h1 {
+  font-size: clamp(3.4rem, 7.75vw, 8.9rem);
+  letter-spacing: -.048em;
+  line-height: .9;
+  text-shadow: 4px 4px 0 #000;
+}
+.studio-hero h1 em {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0 0 .05em -.045em;
+  color: var(--studio-signal);
+  font-family: var(--studio-tag);
+  font-size: .67em;
+  line-height: 1.08;
+  letter-spacing: -.055em;
+  transform: rotate(-5deg);
+  text-shadow: 2px 3px #100e05;
+  overflow-wrap: normal;
+}
+.studio-hero__lede { color: #dedbd1; }
+.studio-hero__photo.studio-logo-poster {
+  display: grid;
+  background: #000;
+  border: 1px solid #66645d;
+  box-shadow: 8px 8px 0 #ffd40026, -1px 0 #ffffff22;
+}
+.studio-hero__photo.studio-logo-poster > img:first-child {
+  aspect-ratio: 1;
+  object-fit: contain;
+  max-width: 500px;
+  width: 100%;
+  justify-self: center;
+}
+.studio-hero__photo.studio-logo-poster::after { display: none; }
+.studio-logo-poster figcaption { border-top: 2px dashed #09090982; }
+.studio-trackbar {
+  color: #090909;
+  background: repeating-linear-gradient(166deg, transparent 0 26px, #0000000e 26px 28px), var(--studio-signal);
+  border-block: 1px solid #ffe978;
+}
+.studio-trackbar .studio-width { color: #090909; }
+.studio-section h2,
+.studio-band h2,
+.studio-finale h2 {
+  line-height: .98;
+  letter-spacing: -.026em;
+  font-size: clamp(2.1rem, 5.05vw, 5.8rem);
+  overflow-wrap: break-word;
+}
+.studio-page-intro h1 {
+  font-size: clamp(2.5rem, 7vw, 7.2rem);
+  line-height: .98;
+  letter-spacing: -.028em;
+}
+.studio-page-intro h1::after,
+.studio-section__head h2::after {
+  content: "";
+  display: block;
+  width: clamp(52px, 12vw, 125px);
+  height: 6px;
+  background: var(--studio-signal);
+  margin-top: 15px;
+  transform: skew(-23deg) rotate(-1.5deg);
+}
+.studio-page-intro { border-bottom: 2px dashed #80733d; background: var(--studio-wall), #191919; background-size: auto, 7px 7px, auto; }
+.studio-service-grid { border-color: #666358; gap: 1px; background: #45423a; }
+.studio-service {
+  border-top: 4px solid var(--studio-signal) !important;
+  background: repeating-linear-gradient(135deg, transparent 0 12px, #ffffff04 12px 13px), #1c1c1b;
+}
+.studio-service h3 { font-family: "Bebas Neue", var(--studio-display); font-size: clamp(1.6rem, 3.3vw, 3rem); }
+.studio-roster figure,
+.studio-artist-card { border-color: #706d60; }
+.studio-roster img,
+.studio-artist-card img { filter: grayscale(.78) contrast(1.07); }
+.studio-roster figure:hover img,
+.studio-artist-card:focus-within img,
+.studio-artist-card:hover img { filter: grayscale(0); }
+.studio-roster figcaption { border-bottom: 3px solid var(--studio-signal); }
+.studio-band { background: var(--studio-wall), #1a1a1a; background-size: auto, 7px 7px, auto; }
+.studio-finale { background: repeating-linear-gradient(157deg, transparent 0 37px, #0000000d 37px 40px), var(--studio-signal); }
+.studio-footer__wordmark { display: inline-flex; align-items: center; gap: 10px; }
+.studio-footer__wordmark img { width: clamp(55px, 8vw, 92px); height: auto; background: #000; }
+.studio-footer__wordmark > span { color: var(--studio-paper); }
+.studio-footer__wordmark b { color: var(--studio-signal); font-weight: 400; }
+
+.uv-mode-active .studio-hero,
+.uv-mode-active .studio-page-intro,
+.uv-mode-active .studio-band { background: var(--studio-wall), #151132; background-size: auto, 7px 7px, auto; }
+
+@media (max-width: 960px) {
+  .studio-brand__caption { display: none; }
+}
+@media (max-width: 650px) {
+  .studio-hero__grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .studio-hero h1 { font-size: clamp(3.0rem, 13.2vw, 6.0rem); }
+  .studio-hero__photo.studio-logo-poster { width: min(100%, 405px); margin-inline: auto; }
+  .studio-hero__photo.studio-logo-poster > img:first-child { max-width: 365px; }
+}
+@media (max-width: 390px) {
+  .studio-brand__logo { width: 36px; height: 36px; }
+  .studio-hero h1 { font-size: 12.8vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-roster img, .studio-artist-card img { transition: none; }
+}

@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { useNavigation } from "./effects/NavigationContext";
 import { StudioLink } from "./StudioEditorial";
-import { studioNav } from "@/lib/studio-brand";
+import { studioLogo, studioNav } from "@/lib/studio-brand";
 
 export default function Navbar() {
   const { pathname } = useLocation();
@@ -27,6 +27,7 @@ export default function Navbar() {
     <header className="studio-nav">
       <div className="studio-width studio-nav__row">
         <Link to="/" aria-label="MTNR Studio, accueil" className="studio-brand" onClick={() => setMenuOpen(false)}>
+          <img src={studioLogo} className="studio-brand__logo" alt="" width="500" height="500" />
           <span className="studio-brand__mark">MTNR<span>.</span></span>
           <span className="studio-brand__caption">CAVE STUDIO<br />GENÈVE / FRANCE</span>
         </Link>

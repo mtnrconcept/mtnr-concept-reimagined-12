@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import Footer from "@/components/Footer";
 import { StudioLink } from "@/components/StudioEditorial";
+import { studioLogo } from "@/lib/studio-brand";
 import UVHiddenMessage from "@/components/effects/UVHiddenMessage";
 import UVText from "@/components/effects/UVText";
 
@@ -28,14 +29,13 @@ export default function Home() {
           <div className="studio-hero__grid">
             <div className="studio-hero__copy">
               <p className="studio-kicker"><span>01 /</span> Bienvenue dans la Cave</p>
-              <h1 id="studio-hero-title">Du son.<br /><em>Sans vernis.</em></h1>
+              <h1 id="studio-hero-title"><span>Du son.</span><br /><em>Sans vernis.</em></h1>
               <p className="studio-hero__lede">MTNR Studio, de la première prise au master. Un lieu pour produire, enregistrer et travailler ton son sans le dénaturer.</p>
               <div className="studio-actions"><StudioLink to="/book">Réserver une session</StudioLink><StudioLink to="/what-we-do" variant="ghost">Découvrir le studio</StudioLink></div>
             </div>
-            <figure className="studio-hero__photo">
-              <img src="/media/cave-staircase.webp" alt="Escalier sombre de la Cave, sous une lumière de scène" width="1260" height="709" fetchPriority="high" />
-              <img className="studio-hero__stamp" src="/lovable-uploads/5dff4cb1-c478-4ac7-814d-75617b46e725.png" alt="" width="500" height="500" />
-              <figcaption><span>FIG. 01 <b>↘</b> ENTRÉE DE LA CAVE</span><span>MTNR / STUDIO</span></figcaption>
+            <figure className="studio-hero__photo studio-logo-poster">
+              <img src={studioLogo} alt="Logo original MTNR Concept : lettrage usé, flèches graffiti et éclaboussure jaune sur noir" width="500" height="500" fetchPriority="high" />
+              <figcaption><span><b aria-hidden="true">↘</b> MTNR CONCEPT</span><span>LA CAVE / STUDIO</span></figcaption>
             </figure>
           </div>
         </div>
