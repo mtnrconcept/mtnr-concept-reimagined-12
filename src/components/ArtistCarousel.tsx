@@ -116,7 +116,7 @@ const ArtistCarousel = memo(function ArtistCarousel({ torchActive, uvMode }: { t
     <div className="artist-carousel__theatre">
     {/* Visual duplicates: accessible selection and full artist details live below,
         so the keyboard never focuses a card obscured by another 3D plane. */}
-    <div className="artist-carousel__stage" ref={stageRef} aria-hidden="true"
+    <div className="artist-carousel__stage" ref={stageRef} data-carousel-viewport aria-hidden="true"
       onPointerDown={startDrag} onPointerMove={updateDrag} onPointerUp={finishDrag} onPointerCancel={clearDrag} onLostPointerCapture={clearDrag}>
       <div className="artist-carousel__backdrop">LA CAVE</div><div className="artist-carousel__aura" />
       <div className="artist-carousel__floor">

@@ -17,6 +17,9 @@ export function useArtistCarouselMotion({ paused = false }: CarouselMotionOption
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
+    // The readable bio and selectors can remain visible after the 3D scene has
+    // left the viewport; only the decorative stage needs to keep animating.
+    const visibilityTarget = root.querySelector<HTMLElement>("[data-carousel-viewport]") ?? root;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -53,7 +56,7 @@ export function useArtistCarouselMotion({ paused = false }: CarouselMotionOption
       pointerDirty = false;
     };
     const measureVisibility = () => {
-      const rect = root.getBoundingClientRect();
+      const rect = visibilityTarget.getBoundingClientRect();
       const visibleWidth = Math.max(0, Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0));
       const visibleHeight = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
       inView = visibleWidth * visibleHeight / Math.max(rect.width * rect.height, 1) >= 0.01;
@@ -124,7 +127,7 @@ export function useArtistCarouselMotion({ paused = false }: CarouselMotionOption
         inView = entry.isIntersecting && entry.intersectionRatio >= 0.01;
         syncMotion();
       }, { threshold: [0, 0.01] });
-      observer.observe(root);
+      observer.observe(visibilityTarget);
     } else {
       window.addEventListener("scroll", onFallbackScroll, { passive: true });
     }
