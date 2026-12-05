@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import { useNavigation } from "./effects/NavigationContext";
 import { StudioLink } from "./StudioEditorial";
 import { studioLogo, studioNav } from "@/lib/studio-brand";
 
 export default function Navbar() {
   const { pathname } = useLocation();
-  const { triggerVideoTransition } = useNavigation();
   const [menuOpen, setMenuOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => { setMenuOpen(false); }, [pathname]);
@@ -27,7 +25,7 @@ export default function Navbar() {
     <header className="studio-nav">
       <div className="studio-width studio-nav__row">
         <Link to="/" aria-label="MTNR Studio, accueil" className="studio-brand" onClick={() => setMenuOpen(false)}>
-          <img src={studioLogo} className="studio-brand__logo" alt="" width="500" height="500" />
+          <img src={studioLogo} srcSet="/media/mtnr-logo-160.webp 160w, /media/mtnr-logo.webp 500w" sizes="53px" className="studio-brand__logo" alt="" width="500" height="500" />
           <span className="studio-brand__mark">MTNR<span>.</span></span>
           <span className="studio-brand__caption">CAVE STUDIO<br />GENÈVE / FRANCE</span>
         </Link>
@@ -37,7 +35,6 @@ export default function Navbar() {
               <Link to={path} aria-current={pathname === path ? "page" : undefined} onClick={event => {
                 if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 setMenuOpen(false);
-                if (pathname !== path && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) triggerVideoTransition(path);
               }}>
                 <span className="studio-nav__mobile-number" aria-hidden="true">0{index + 1}.</span>{name}
               </Link>

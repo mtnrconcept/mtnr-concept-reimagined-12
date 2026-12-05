@@ -1,7 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import type { MouseEvent, ReactNode } from "react";
-import { useNavigation } from "@/components/effects/NavigationContext";
 
 export function StudioLink({ to, children, variant = "primary", arrow = true, onClick }: {
   to: string;
@@ -10,14 +9,10 @@ export function StudioLink({ to, children, variant = "primary", arrow = true, on
   arrow?: boolean;
   onClick?: () => void;
 }) {
-  const { triggerVideoTransition } = useNavigation();
   const { pathname } = useLocation();
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     onClick?.();
-    if (pathname !== to && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      triggerVideoTransition(to);
-    }
   }
   return <Link to={to} aria-current={pathname === to ? "page" : undefined} onClick={handleClick} className={`studio-button studio-button--${variant}`}>
     <span>{children}</span>{arrow && <ArrowUpRight size={18} aria-hidden="true" />}

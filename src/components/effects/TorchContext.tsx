@@ -1,20 +1,13 @@
-
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useRef,
-  useEffect,
-  ReactNode,
-} from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useUVMode } from "./UVModeContext";
 
+type Position = { x: number; y: number };
 interface TorchContextType {
   isTorchActive: boolean;
   setIsTorchActive: (active: boolean) => void;
-  mousePosition: { x: number; y: number };
-  updateMousePosition: (position: { x: number; y: number }) => void;
+  mousePosition: Position;
+  updateMousePosition: (position: Position) => void;
   containerRef: React.RefObject<HTMLDivElement>;
   isMobile: boolean;
 }
@@ -30,175 +23,77 @@ const TorchContext = createContext<TorchContextType>({
 
 export const useTorch = () => useContext(TorchContext);
 
-export const TorchProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export function TorchProvider({ children }: { children: ReactNode }) {
   const [isTorchActive, setIsTorchActive] = useState(false);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [isMobile, setIsMobile] = useState(false);
+  const [mousePosition, setMousePosition] = useState<Position>(() => ({ x: window.innerWidth / 2, y: window.innerHeight / 2 }));
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const containerRef = useRef<HTMLDivElement>(null);
-
+  const pointerRef = useRef(mousePosition);
+  const frameRef = useRef<number | null>(null);
   const { uvMode, uvCircleRef, createUVCircle, removeUVCircle } = useUVMode();
 
-  // Detect mobile
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    const media = window.matchMedia("(pointer: coarse)");
+    const update = () => setIsMobile(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
   }, []);
 
-  const updateMousePosition = (position: { x: number; y: number }) => {
-    setMousePosition(position);
-    if (uvCircleRef.current && uvMode) {
-      uvCircleRef.current.style.left = `${position.x}px`;
-      uvCircleRef.current.style.top = `${position.y}px`;
-    }
-  };
+  // Coalesce pointer events: at most one context update per displayed frame.
+  // No pointer listeners, timers or rendering loop run while the effect is off.
+  const updateMousePosition = useCallback((position: Position) => {
+    pointerRef.current = position;
+    if (frameRef.current !== null) return;
+    frameRef.current = requestAnimationFrame(() => {
+      frameRef.current = null;
+      const next = pointerRef.current;
+      if (uvCircleRef.current) {
+        uvCircleRef.current.style.left = `${next.x}px`;
+        uvCircleRef.current.style.top = `${next.y}px`;
+      }
+      setMousePosition(next);
+    });
+  }, [uvCircleRef]);
 
-  // Mouse tracking (desktop)
   useEffect(() => {
-    if (!isMobile) {
-      const handleMouseMove = (e: MouseEvent) => {
-        if (isTorchActive) {
-          updateMousePosition({ x: e.clientX, y: e.clientY });
-        }
-      };
-      window.addEventListener("mousemove", handleMouseMove);
-      return () => window.removeEventListener("mousemove", handleMouseMove);
-    }
-  }, [isTorchActive, isMobile]);
-
-  // Touch tracking (mobile)
-  useEffect(() => {
-    if (isMobile) {
-      const handleTouchMove = (e: TouchEvent) => {
-        if (isTorchActive && e.touches.length > 0) {
-          const touch = e.touches[0];
-          updateMousePosition({ x: touch.clientX, y: touch.clientY });
-        }
-      };
-
-      const handleTouchStart = (e: TouchEvent) => {
-        if (isTorchActive && e.touches.length > 0) {
-          const touch = e.touches[0];
-          updateMousePosition({ x: touch.clientX, y: touch.clientY });
-        }
-      };
-
-      window.addEventListener("touchmove", handleTouchMove, { passive: true });
-      window.addEventListener("touchstart", handleTouchStart, { passive: true });
-      
-      return () => {
-        window.removeEventListener("touchmove", handleTouchMove);
-        window.removeEventListener("touchstart", handleTouchStart);
-      };
-    }
-  }, [isTorchActive, isMobile]);
-
-  // UV logic
-  useEffect(() => {
-    if (isTorchActive && uvMode) {
-      createUVCircle(mousePosition);
-    } else {
-      removeUVCircle();
-    }
-    return () => {
-      removeUVCircle();
+    if (!isTorchActive) return;
+    const handlePointer = (event: PointerEvent) => updateMousePosition({ x: event.clientX, y: event.clientY });
+    const stopFrame = () => {
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
     };
-  }, [isTorchActive, uvMode, mousePosition, createUVCircle, removeUVCircle]);
+    window.addEventListener("pointermove", handlePointer, { passive: true });
+    window.addEventListener("pointerdown", handlePointer, { passive: true });
+    document.addEventListener("visibilitychange", stopFrame);
+    return () => {
+      window.removeEventListener("pointermove", handlePointer);
+      window.removeEventListener("pointerdown", handlePointer);
+      document.removeEventListener("visibilitychange", stopFrame);
+      stopFrame();
+    };
+  }, [isTorchActive, updateMousePosition]);
 
-  const contextValue: TorchContextType = {
-    isTorchActive,
-    setIsTorchActive,
-    mousePosition,
-    updateMousePosition,
-    containerRef,
-    isMobile,
-  };
+  // The UV circle is created once per activation, never recreated on mousemove.
+  useEffect(() => {
+    if (isTorchActive && uvMode) createUVCircle(pointerRef.current);
+    else removeUVCircle();
+    return removeUVCircle;
+  }, [isTorchActive, uvMode, createUVCircle, removeUVCircle]);
 
-  return (
-    <TorchContext.Provider value={contextValue}>
-      <div
-        ref={containerRef}
-        className="relative w-full h-full overflow-hidden"
-        style={{ position: "relative", zIndex: 0 }}
-      >
-        {children}
-      </div>
+  const value = useMemo<TorchContextType>(() => ({
+    isTorchActive, setIsTorchActive, mousePosition, updateMousePosition, containerRef, isMobile,
+  }), [isTorchActive, mousePosition, updateMousePosition, isMobile]);
+  const radius = isMobile ? 180 : 280;
 
-      {/* Masque de la torche */}
-      {isTorchActive && !uvMode &&
-        createPortal(
-          <div 
-            className="fixed inset-0 pointer-events-none"
-            style={{
-              zIndex: 200,
-              background: `radial-gradient(ellipse 350px 550px at ${mousePosition.x}px ${mousePosition.y}px, 
-                rgba(0,0,0,0) 0%, 
-                rgba(0,0,0,0.6) 40%, 
-                rgba(0,0,0,0.7) 60%,
-                rgba(0,0,0,0.7) 80%,
-                rgba(0,0,0,0.9) 100%)`,
-              mixBlendMode: 'normal',
-              transition: 'all 0.05s ease-out',
-            }}
-          >
-            {/* Halo lumineux au centre */}
-            <div 
-              className="absolute pointer-events-none"
-              style={{
-                width: '650px',
-                height: '650px',
-                borderRadius: '50%',
-                transform: 'translate(-50%, -50%)',
-                left: `${mousePosition.x}px`,
-                top: `${mousePosition.y}px`,
-                background: 'radial-gradient(ellipse, rgba(255,255,200,0.4) 0%, rgba(255,248,150,0.15) 60%, transparent 50%)',
-                filter: 'blur(15px)',
-                mixBlendMode: 'normal',
-              }}
-            />
-          </div>,
-          document.body
-        )}
-      {isTorchActive && uvMode &&
-  createPortal(
-    <div
-      className="fixed inset-0 pointer-events-none"
-      style={{
-        zIndex: 200,
-        background: `radial-gradient(ellipse 100px 100px at ${mousePosition.x}px ${mousePosition.y}px, 
-          rgba(128,0,255,0.0) 0%, 
-          rgba(128,0,255,0.25) 40%, 
-          rgba(128,0,255,0.35) 60%,
-          rgba(128,0,255,0.5) 80%, 
-          rgba(0,0,0,0.7) 100%)`,
-        mixBlendMode: 'screen',
-        transition: 'all 0.05s ease-out',
-      }}
-    >
-      <div
-        className="absolute pointer-events-none"
-        style={{
-          width: '65px',
-          height: '65px',
-          borderRadius: '50%',
-          transform: 'translate(-50%, -50%)',
-          left: `${mousePosition.x}px`,
-          top: `${mousePosition.y}px`,
-          background: 'radial-gradient(circle, rgba(186,85,211,0.5) 0%, rgba(138,43,226,0.25) 60%, transparent 100%)',
-          filter: 'blur(25px)',
-          mixBlendMode: 'screen',
-        }}
-      />
-    </div>,
-    document.body
-  )}
+  return <TorchContext.Provider value={value}>
+    <div ref={containerRef} className="relative w-full min-h-screen" style={{ position: "relative", zIndex: 0 }}>{children}</div>
+    {isTorchActive && createPortal(<div aria-hidden="true" className="studio-torch-mask" style={{
+      position: "fixed", inset: 0, pointerEvents: "none", zIndex: 200,
+      background: uvMode
+        ? `radial-gradient(circle ${radius}px at ${mousePosition.x}px ${mousePosition.y}px, #a557f514 0%, #773bc514 50%, #09071991 100%)`
+        : `radial-gradient(circle ${radius}px at ${mousePosition.x}px ${mousePosition.y}px, transparent 0%, #0000000d 48%, #000000b8 100%)`,
+    }} />, document.body)}
+  </TorchContext.Provider>;
+}
 
-    </TorchContext.Provider>
-  );
-};
-
-// Re-export hook
 export { useIlluminated } from "./useElementIllumination";

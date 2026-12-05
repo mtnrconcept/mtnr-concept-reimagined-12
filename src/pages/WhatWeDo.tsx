@@ -6,7 +6,7 @@ import UVText from "@/components/effects/UVText";
 
 const services = [
   {
-    icon: "/icons/recording.png",
+    icon: "/media/icon-recording.webp",
     title: "Enregistrement",
     tag: "Recording",
     desc: "Notre cabine traitée acoustiquement capture chaque nuance de ta voix ou instrument. Micro Neumann TLM 103, préamp Neve, monitoring précis.",
@@ -20,7 +20,7 @@ const services = [
     uvColor: "#4FA9FF",
   },
   {
-    icon: "/icons/mixing.png",
+    icon: "/media/icon-mixing.webp",
     title: "Mixage",
     tag: "Analog",
     desc: "Ton son prend vie entre nos mains. On sculpte l'équilibre parfait, on creuse la stéréo, on injecte la chaleur analogique.",
@@ -34,7 +34,7 @@ const services = [
     uvColor: "#D2FF3F",
   },
   {
-    icon: "/icons/mastering.png",
+    icon: "/media/icon-mastering.webp",
     title: "Mastering",
     tag: "Finition",
     desc: "L'étape finale qui transcende ton mix. On optimise, on équilibre, on donne le volume et l'énergie nécessaires.",
@@ -48,7 +48,7 @@ const services = [
     uvColor: "#00FFBB",
   },
   {
-    icon: "/icons/production.png",
+    icon: "/media/icon-production.webp",
     title: "Production musicale",
     tag: "Beatmaking",
     desc: "On part de ton concept pour créer l'univers sonore qui t'appartient vraiment. Composition, arrangement, sound design.",
@@ -99,7 +99,7 @@ export default function WhatWeDo() {
         <div className="studio-details-grid">
           {services.map(({ icon, title, tag, desc, features, uvHidden, uvColor }, i) =>
             <article className="studio-panel studio-offer" key={title}>
-              <div className="studio-offer__label"><span className="studio-kicker"><span>0{i + 1} /</span> {tag}</span><img src={icon} alt="" width="46" height="46" loading="lazy" /></div>
+              <div className="studio-offer__label"><span className="studio-kicker"><span>0{i + 1} /</span> {tag}</span><img src={icon} alt="" width="46" height="46" loading="lazy" decoding="async" /></div>
               <h3>{title}</h3>
               <UVText text={desc} hiddenText={uvHidden} uvColor={uvColor} className="studio-offer__description" />
               <ul>{features.map(feature => <li key={feature}>{feature}</li>)}</ul>

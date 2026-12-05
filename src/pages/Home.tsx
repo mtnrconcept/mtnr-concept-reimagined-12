@@ -1,94 +1,74 @@
-import { useEffect } from "react";
+import { useEffect, type CSSProperties } from "react";
+import { Link } from "react-router-dom";
+import { ArrowDown, ArrowUpRight, AudioLines, Disc3, Mic2, SlidersHorizontal } from "lucide-react";
 import Footer from "@/components/Footer";
 import { StudioLink } from "@/components/StudioEditorial";
-import { studioLogo } from "@/lib/studio-brand";
-import UVHiddenMessage from "@/components/effects/UVHiddenMessage";
-import UVText from "@/components/effects/UVText";
+import { VinylScene } from "@/components/home/VinylScene";
+import { useStudioMotion } from "@/hooks/useStudioMotion";
 
 const services = [
-  { title: "Enregistrement", label: "01 / CAPTURE", text: "Une cabine traitée et une prise de son attentive, pour laisser toute la place à ta voix." },
-  { title: "Mixage", label: "02 / ÉQUILIBRE", text: "De la profondeur, du relief et de l’impact, sans gommer le caractère du morceau." },
-  { title: "Mastering", label: "03 / FINITION", text: "Le dernier réglage avant la sortie : dynamique, cohérence et niveau." },
-  { title: "Production", label: "04 / CRÉATION", text: "Instrus, arrangements et direction artistique pour façonner un univers à toi." },
+  { title: "Enregistrement", label: "LA PREMIÈRE PRISE", text: "Ta voix, ton instrument, ton énergie. On capture ce qui fait la différence.", Icon: Mic2 },
+  { title: "Mixage", label: "CHAQUE DÉTAIL COMPTE", text: "Du relief, de l’espace et de l’impact. Chaque piste trouve sa place.", Icon: SlidersHorizontal },
+  { title: "Mastering", label: "LE DERNIER GESTE", text: "La dynamique et la cohérence pour faire sortir ton morceau au grand jour.", Icon: Disc3 },
+  { title: "Production", label: "TON UNIVERS SONORE", text: "Une idée, une boucle, une direction. On construit la suite ensemble.", Icon: AudioLines },
 ];
-
 const artists = [
-  { name: "U.D Sensei", src: "/lovable-uploads/211284ce-8851-4248-8f65-0ea7e3c0c8ff.png" },
-  { name: "Mairo", src: "/lovable-uploads/5688334d-9fa2-4439-9453-5a5b9cde0c81.png" },
-  { name: "Nevzed", src: "/lovable-uploads/62a9a9d9-c7b1-4cce-b401-180c42e9a514.png" },
-  { name: "Aray", src: "/lovable-uploads/07c10d93-651e-4ab2-a2d1-66268cbb231b.png" },
+  { name: "U.D Sensei", slug: "sensei", role: "Production / MC" },
+  { name: "Mairo", slug: "mairo", role: "Production / Artiste" },
+  { name: "Nevzed", slug: "nevzed", role: "Rap / Écriture" },
+  { name: "Aray", slug: "aray", role: "Rap / Écriture" },
 ];
 
 export default function Home() {
+  const motionRef = useStudioMotion<HTMLDivElement>();
   useEffect(() => { window.scrollTo(0, 0); }, []);
-  return <div className="studio-site studio-home">
+  return <div ref={motionRef} className="studio-site studio-home depth-home">
     <main id="main-content" tabIndex={-1}>
-      <section className="studio-hero" aria-labelledby="studio-hero-title">
+      <section className="depth-hero" aria-labelledby="depth-hero-title">
+        <div className="depth-hero__gridlines" aria-hidden="true" />
         <div className="studio-width">
-          <div className="studio-hero__top"><span><i aria-hidden="true" /> STUDIO INDÉPENDANT</span><span>GENÈVE / FRANCE</span></div>
-          <div className="studio-hero__grid">
-            <div className="studio-hero__copy">
-              <p className="studio-kicker"><span>01 /</span> Bienvenue dans la Cave</p>
-              <h1 id="studio-hero-title"><span>Du son.</span><br /><em>Sans vernis.</em></h1>
-              <p className="studio-hero__lede">MTNR Studio, de la première prise au master. Un lieu pour produire, enregistrer et travailler ton son sans le dénaturer.</p>
-              <div className="studio-actions"><StudioLink to="/book">Réserver une session</StudioLink><StudioLink to="/what-we-do" variant="ghost">Découvrir le studio</StudioLink></div>
+          <div className="depth-hero__meta"><span><i /> MTNR CONCEPT / STUDIO INDÉPENDANT</span><span>GENÈVE — FRANCE <b>↗</b></span></div>
+          <div className="depth-hero__layout">
+            <div className="depth-hero__copy">
+              <p className="depth-eyebrow"><span className="depth-cross" aria-hidden="true">✳</span> Bienvenue dans la Cave</p>
+              <h1 id="depth-hero-title">Le son.<br /><span className="depth-outline">À l’état</span><br /><em>brut.</em><span className="depth-title-mark" aria-hidden="true">↗</span></h1>
+              <p className="depth-hero__lede">Sous terre, les idées prennent de l’ampleur.<br />Enregistrement, mixage, mastering & production.<br /><strong>Ton univers. Notre terrain de jeu.</strong></p>
+              <div className="studio-actions"><StudioLink to="/book">Réserver une session</StudioLink><StudioLink to="/what-we-do" variant="text">Le studio</StudioLink></div>
             </div>
-            <figure className="studio-hero__photo studio-logo-poster">
-              <img src={studioLogo} alt="Logo original MTNR Concept : lettrage usé, flèches graffiti et éclaboussure jaune sur noir" width="500" height="500" fetchPriority="high" />
-              <figcaption><span><b aria-hidden="true">↘</b> MTNR CONCEPT</span><span>LA CAVE / STUDIO</span></figcaption>
-            </figure>
+            <VinylScene />
           </div>
+          <div className="depth-hero__bottom"><a href="#prestations"><span className="depth-scroll-icon"><ArrowDown size={18} aria-hidden="true" /></span> DESCENDRE DANS LA CAVE</a><span>INDÉPENDANT PAR NATURE. <b>BRUT PAR CHOIX.</b></span><span className="depth-coordinates">46°12′ N / 06°08′ E</span></div>
         </div>
       </section>
-
-      <div className="studio-trackbar" aria-label="Prestations proposées"><div className="studio-width">
-        <span>Enregistrement</span><i>✦</i><span>Mixage</span><i>✦</i><span>Mastering</span><i>✦</i><span>Production</span>
-      </div></div>
-
-      <section className="studio-section studio-width" aria-labelledby="studio-services-title">
-        <div className="studio-section__head">
-          <div><p className="studio-kicker"><span>02 /</span> Les prestations</p><h2 id="studio-services-title">Du premier take<br />à la dernière piste.</h2></div>
-          <StudioLink to="/what-we-do" variant="text">Toutes les prestations</StudioLink>
-        </div>
-        <div className="studio-service-grid">{services.map(({ title, label, text }) => <article className="studio-service" key={title}>
-          <p className="studio-kicker">{label}</p><h3>{title}</h3><p>{text}</p>
-        </article>)}</div>
-      </section>
-
-      <section className="studio-band" aria-labelledby="studio-cave-title">
-        <div className="studio-width studio-band__grid">
-          <img src="/media/cave-spiral.webp" alt="Escalier en colimaçon dans la Cave" width="900" height="506" loading="lazy" />
-          <div><p className="studio-kicker"><span>03 /</span> L’esprit MTNR</p>
-            <h2 id="studio-cave-title">Pas de recette.<br />Un vrai terrain de jeu.</h2>
-            <p>On tient à l’indépendance, aux essais qui bousculent et aux rencontres qui font avancer un morceau. Le matériel est là pour servir l’idée, jamais l’inverse.</p>
-            <StudioLink to="/contact" variant="ghost">Parlons de ton projet</StudioLink>
+      <div className="depth-ticker" aria-label="Créer, enregistrer, mixer, recommencer"><div><span>Créer.</span><i aria-hidden="true">✳</i><span>Enregistrer.</span><i aria-hidden="true">✳</i><span>Mixer.</span><i aria-hidden="true">✳</i><span>Recommencer.</span><i aria-hidden="true">✳</i></div></div>
+      <section id="prestations" className="depth-services" aria-labelledby="depth-services-title">
+        <div className="studio-width depth-services__layout">
+          <div className="depth-services__intro" data-reveal>
+            <p className="depth-eyebrow"><span>01 /</span> LE SON SE CONSTRUIT</p>
+            <h2 id="depth-services-title">De l’idée<br />à la dernière<br /><em>vibration.</em></h2>
+            <p>Un morceau ne rentre pas dans une case.<br />On l’accompagne, de la première intuition<br className="desktop-break" /> jusqu’au dernier détail.</p>
+            <StudioLink to="/what-we-do" variant="text">Explorer nos prestations</StudioLink>
+            <div className="depth-signal" aria-hidden="true">{[15, 28, 19, 40, 62, 36, 75, 96, 60, 45, 86, 100, 71, 44, 60, 37, 20, 30, 14].map((height, i) => <i key={i} style={{ "--bar-height": `${height}%` } as CSSProperties} />)}<span>LE SIGNAL / MTNR</span></div>
           </div>
+          <div className="depth-service-list">{services.map(({ title, label, text, Icon }, index) => <Link to="/what-we-do" key={title} className="depth-service" data-reveal>
+            <span className="depth-service__number">0{index + 1}</span><div><span className="depth-service__label">{label}</span><h3>{title}</h3><p>{text}</p></div><div className="depth-service__icon"><Icon size={27} strokeWidth={1.3} aria-hidden="true" /><ArrowUpRight size={25} aria-hidden="true" /></div>
+          </Link>)}</div>
         </div>
       </section>
-
-      <section className="studio-section studio-width" aria-labelledby="studio-artists-title">
-        <div className="studio-section__head">
-          <div><p className="studio-kicker"><span>04 /</span> Le collectif</p><h2 id="studio-artists-title">Les voix de la Cave.</h2></div>
-          <StudioLink to="/artists" variant="text">Voir les artistes</StudioLink>
-        </div>
-        <div className="studio-roster">{artists.map(({ name, src }, index) => <figure key={name}>
-          <img src={src} alt="" width="480" height="480" loading="lazy" decoding="async" />
-          <figcaption><span>{name}</span><span aria-hidden="true">0{index + 1}</span></figcaption>
-        </figure>)}</div>
-      </section>
-
-      <section className="studio-finale" aria-labelledby="studio-session-title">
-        <div className="studio-width studio-finale__grid">
-          <div><p className="studio-kicker"><span>05 /</span> Prochaine prise</p><h2 id="studio-session-title">On fait quoi<br />comme son ?</h2></div>
-          <StudioLink to="/book">Préparer une session</StudioLink>
+      <section className="depth-cave" aria-labelledby="depth-cave-title">
+        <div className="depth-cave__image" data-parallax="0.13"><img src="/media/cave-staircase.webp" alt="Escalier et murs couverts de graffiti dans la Cave" width="1260" height="709" loading="lazy" decoding="async" /></div><div className="depth-cave__shade" aria-hidden="true" />
+        <div className="studio-width depth-cave__content"><p className="depth-eyebrow"><span>02 /</span> UN LIEU. UN ÉTAT D’ESPRIT.</p>
+          <div className="depth-cave__layout"><h2 id="depth-cave-title" data-reveal>Sous terre.<br /><span>Hors cadre.</span></h2><div className="depth-cave__note" data-reveal><span className="depth-cave__asterisk" aria-hidden="true">✳</span><p>Des essais. Des rencontres.<br />Des morceaux qui prennent vie.</p><p>La Cave, c’est un espace indépendant pour chercher, se tromper, recommencer — et trouver un son qui n’appartient qu’à toi.</p><StudioLink to="/what-we-do" variant="ghost">Entrer dans le studio</StudioLink></div></div>
+          <div className="depth-cave__bottom"><span>LA CAVE / MTNR CONCEPT</span><span>LE MATÉRIEL SERT L’IDÉE. TOUJOURS.</span></div>
         </div>
       </section>
-      <div className="studio-uv-slot">
-        <UVText text="" hiddenText="ACCESS CODE: MTNR-2024" uvColor="#D2FF3F" />
-        <UVHiddenMessage message="CODES SECRETS: STUDIO 451 • CAVE 872 • MIXAGE 339" color="#9b87f5" className="top-2 left-1/2 -translate-x-1/2" />
-        <UVHiddenMessage message="RENDEZ-VOUS LE 13 TOUS LES MOIS • MINUIT • CODE VESTIMENTAIRE: NOIR" color="#D946EF" className="bottom-1 left-1/2 -translate-x-1/2" fontSize="0.8rem" />
-      </div>
-    </main>
-    <Footer />
+      <section className="depth-crew studio-width" aria-labelledby="depth-crew-title">
+        <div className="depth-section-head" data-reveal><div><p className="depth-eyebrow"><span>03 /</span> LES VOIX DE LA CAVE</p><h2 id="depth-crew-title">Des têtes.<br /><em>Du caractère.</em></h2></div><div><p>Des univers qui se croisent.<br />Une même liberté de créer.</p><StudioLink to="/artists" variant="text">Rencontrer le collectif</StudioLink></div></div>
+        <div className="depth-crew__grid">{artists.map(({ name, slug, role }, index) => <div data-reveal key={name}>
+          <Link to="/artists" className="depth-artist" data-tilt aria-label={`Découvrir ${name}`}><div className="depth-artist__image"><img src={`/media/artist-${slug}.webp`} srcSet={`/media/artist-${slug}-360.webp 360w, /media/artist-${slug}.webp 720w`} sizes="(max-width: 600px) 44vw, 23vw" alt={name} width="720" height="720" loading="lazy" decoding="async" /><span className="depth-artist__index">MTNR / 0{index + 1}</span><span className="depth-artist__arrow"><ArrowUpRight size={21} aria-hidden="true" /></span></div><div className="depth-artist__caption"><h3>{name}</h3><span>{role}</span></div></Link>
+        </div>)}</div>
+      </section>
+      <section className="depth-finale" aria-labelledby="depth-session-title"><div className="studio-width"><p className="depth-eyebrow"><span>04 /</span> LA SUITE S’ÉCRIT ENSEMBLE</p><div className="depth-finale__layout" data-reveal><h2 id="depth-session-title">On monte<br />le son<span>?</span></h2><div><p>Une idée en tête ?<br />Fais-lui une place dans la Cave.</p><StudioLink to="/book">Préparer ma session</StudioLink><Link className="depth-finale__contact" to="/contact">Une question ? Parlons-en <ArrowUpRight size={15} aria-hidden="true" /></Link></div></div><div className="depth-finale__baseline"><span>ENREGISTRÉ SOUS TERRE.</span><span>PENSÉ POUR SORTIR. ↗</span></div></div></section>
+    </main><Footer />
   </div>;
 }

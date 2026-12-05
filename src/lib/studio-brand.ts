@@ -1,4 +1,4 @@
-export const studioLogo = "/lovable-uploads/5dff4cb1-c478-4ac7-814d-75617b46e725.png";
+export const studioLogo = "/media/mtnr-logo.webp";
 export const studioEmail = "contact@mtnrconcept.fr";
 export const studioNav = [
   { name: "Accueil", path: "/" },

@@ -1,12 +1,8 @@
+import { useEffect, useRef, useState } from "react";
+import { Play, ArrowUpRight } from "lucide-react";
+import { TVPaginationControls } from "./TVPaginationControls";
 
-import React, { useState, useEffect } from 'react';
-import { TVPaginationControls } from './TVPaginationControls';
-
-interface Video {
-  id: string;
-  title: string;
-  artist: string;
-}
+interface Video { id: string; title: string; artist: string }
 
 const videos: Video[] = [
   { id: "wQ4-2-Quhbw", title: "La tête sous l'eau", artist: "Allsix feat Aray" },
@@ -18,141 +14,56 @@ const videos: Video[] = [
   { id: "pgBjz5xn0lI", title: "Boom chaka llaka", artist: "Hary-B feat Maler" }
 ];
 
-// Dimensions réelles de la TV
-const TV_DIMENSIONS = {
-  width: 1614, // largeur en pixels
-  height: 881, // hauteur en pixels
-};
-
-// Position et taille de l'écran dans la TV
-const SCREEN_POSITION = {
-  top: 83, // Y en pixels
-  left: 97, // X en pixels
-  width: 1164, // Largeur en pixels de l'écran
-  height: 655, // Hauteur en pixels de l'écran
-};
-
 export default function TVVideoPlayer() {
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [tvLoaded, setTVLoaded] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const frameRef = useRef<HTMLIFrameElement>(null);
   const currentVideo = videos[currentVideoIndex];
 
-  // Réinitialiser le chargement lorsque la vidéo change
   useEffect(() => {
-    setIsLoading(true);
-    // Le délai est de 1.5 secondes (1500ms)
-    const timer = setTimeout(() => setIsLoading(false), 1500);
-    return () => clearTimeout(timer);
-  }, [currentVideoIndex]);
+    if (isPlaying) frameRef.current?.focus({ preventScroll: true });
+  }, [isPlaying]);
 
-  const handleNext = () => {
-    setCurrentVideoIndex((prev) => (prev + 1) % videos.length);
-  };
-
-  const handlePrevious = () => {
-    setCurrentVideoIndex((prev) => (prev === 0 ? videos.length - 1 : prev - 1));
-  };
-
-  const goToVideo = (index: number) => {
+  function selectVideo(index: number) {
+    setIsPlaying(false);
     setCurrentVideoIndex(index);
-  };
+  }
 
-  // Gérer le chargement de l'image TV
-  const handleTVImageLoad = () => {
-    setTVLoaded(true);
-    console.log("Image TV chargée");
-  };
-
-  // Calcul des pourcentages pour le positionnement relatif
-  const screenPositionStyle = {
-    top: `${(SCREEN_POSITION.top / TV_DIMENSIONS.height) * 100}%`,
-    left: `${(SCREEN_POSITION.left / TV_DIMENSIONS.width) * 100}%`,
-    width: `${(SCREEN_POSITION.width / TV_DIMENSIONS.width) * 100}%`,
-    height: `${(SCREEN_POSITION.height / TV_DIMENSIONS.height) * 100}%`,
-  };
-
-  return (
-    <div className="relative max-w-4xl mx-auto my-16">
-      {/* Conteneur principal avec ratio d'aspect de la TV */}
-      <div className="relative w-full" style={{ paddingBottom: `${(TV_DIMENSIONS.height / TV_DIMENSIONS.width) * 100}%` }}>
-        {/* Conteneur pour maintenir le ratio et positionner les éléments */}
-        <div className="absolute inset-0">
-          {/* La position relative du lecteur vidéo par rapport à la TV */}
-          <div className="absolute overflow-hidden" style={screenPositionStyle}>
-            {/* Lecteur YouTube - Positionné pour permettre l'interaction avec z-index inférieur à l'animation */}
-            <div className={`absolute inset-0 w-full h-full z-20 ${tvLoaded ? 'opacity-100' : 'opacity-0'} transition-opacity duration-300`}>
-              <iframe
-                className="absolute inset-0 w-full h-full"
-                src={`https://www.youtube.com/embed/${currentVideo.id}?autoplay=1&controls=1&showinfo=0&rel=0&modestbranding=1`}
-                title={currentVideo.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              ></iframe>
-            </div>
-            
-            {/* Animation de chargement - Masquée par le conteneur parent avec overflow-hidden */}
-            {isLoading && (
-              <div className={`absolute inset-0 w-full h-full bg-black flex items-center justify-center z-30 ${tvLoaded ? 'opacity-100' : 'opacity-0'} transition-opacity duration-300`}>
-                <div className="absolute inset-0 w-[150%] h-[150%] opacity-30" style={{
-                  backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22a%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23a)%22/%3E%3C/svg%3E")',
-                  animation: 'noise 0.2s infinite',
-                  top: '-25%',
-                  left: '-25%'
-                }}>
-                </div>
-                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white text-sm font-mono z-40">
-                  Chargement...
-                </div>
-              </div>
-            )}
-          </div>
-          
-          {/* Image de la TV - Utilise un clip-path pour permettre l'interaction avec le lecteur */}
-          <div className="absolute inset-0 w-full h-full z-40 pointer-events-none">
-            <img 
-              src="/lovable-uploads/74a3fc95-3585-4ec5-83d9-080e4dffabb7.png" 
-              alt="TV Frame" 
-              className="absolute inset-0 w-full h-full object-contain pointer-events-none"
-              onLoad={handleTVImageLoad}
-            />
-          </div>
-        </div>
+  return <div className="studio-video-player mx-auto my-10 max-w-4xl">
+    <div className="overflow-hidden border border-white/20 bg-black">
+      <div className="flex items-center justify-between gap-4 border-b border-white/15 px-4 py-3 font-mono text-[10px] uppercase tracking-widest text-stone-400">
+        <span>MTNR / VIDÉOTHÈQUE</span><span>CLIP {String(currentVideoIndex + 1).padStart(2, "0")} / {String(videos.length).padStart(2, "0")}</span>
       </div>
-
-      {/* Informations sur la vidéo */}
-      <div className="mt-6 mb-4 text-center">
-        <h3 className="text-yellow-400 text-xl font-bold">{currentVideo.title}</h3>
-        <p className="text-gray-400 text-sm">par {currentVideo.artist}</p>
+      <div className="relative aspect-video w-full overflow-hidden bg-neutral-950">
+        {isPlaying ? <iframe
+          ref={frameRef}
+          key={currentVideo.id}
+          className="absolute inset-0 h-full w-full"
+          src={`https://www.youtube-nocookie.com/embed/${currentVideo.id}?autoplay=1&controls=1&rel=0`}
+          title={`${currentVideo.title} — ${currentVideo.artist}`}
+          loading="lazy"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        /> : <button type="button" className="group absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden text-center focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-yellow-300"
+          aria-label={`Lire le clip ${currentVideo.title}, par ${currentVideo.artist}`}
+          onClick={() => setIsPlaying(true)}>
+          <img src="/media/cave-spiral.webp" alt="" aria-hidden="true" width="900" height="506" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+          <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-black/20" />
+          <span className="relative flex flex-col items-center gap-3 px-4">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-current transition-colors group-hover:bg-white/10 sm:h-20 sm:w-20" style={{ color: "var(--studio-signal, #ffd400)" }}><Play aria-hidden="true" size={24} fill="currentColor" /></span>
+            <span className="font-mono text-xs uppercase tracking-widest text-white">Lire le clip</span>
+            <span className="hidden text-sm text-stone-300 sm:block">{currentVideo.title}</span>
+          </span>
+        </button>}
       </div>
-      
-      {/* Contrôles de pagination personnalisés */}
-      <TVPaginationControls 
-        totalVideos={videos.length}
-        currentIndex={currentVideoIndex}
-        onPrevious={handlePrevious}
-        onNext={handleNext}
-        onSelect={goToVideo}
-      />
-
-      {/* Animation pour le statique TV */}
-      <style>
-        {`
-        @keyframes noise {
-          0% { transform: translate(0,0); }
-          10% { transform: translate(-5%,-5%); }
-          20% { transform: translate(-10%,5%); }
-          30% { transform: translate(5%,-10%); }
-          40% { transform: translate(-5%,15%); }
-          50% { transform: translate(-10%,5%); }
-          60% { transform: translate(15%,0); }
-          70% { transform: translate(0,10%); }
-          80% { transform: translate(-15%,0); }
-          90% { transform: translate(10%,5%); }
-          100% { transform: translate(5%,0); }
-        }
-        `}
-      </style>
     </div>
-  );
+    <div className="mb-5 mt-5 flex flex-wrap items-start justify-between gap-3">
+      <div><h3 className="text-2xl leading-tight" style={{ color: "var(--studio-signal, #ffd400)" }}>{currentVideo.title}</h3><p className="mt-1 text-sm text-stone-400">{currentVideo.artist}</p></div>
+      <a href={`https://www.youtube.com/watch?v=${currentVideo.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-2 text-xs text-stone-300 underline-offset-4 hover:underline" aria-label={`Ouvrir ${currentVideo.title} sur YouTube, nouvel onglet`}>Voir sur YouTube <ArrowUpRight size={14} aria-hidden="true" /></a>
+    </div>
+    <TVPaginationControls totalVideos={videos.length} currentIndex={currentVideoIndex}
+      onPrevious={() => selectVideo((currentVideoIndex - 1 + videos.length) % videos.length)}
+      onNext={() => selectVideo((currentVideoIndex + 1) % videos.length)} onSelect={selectVideo} />
+  </div>;
 }

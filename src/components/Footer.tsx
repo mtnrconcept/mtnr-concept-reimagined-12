@@ -9,7 +9,7 @@ export default function Footer() {
       <div className="studio-footer__top">
         <div>
           <p className="studio-kicker"><span>●</span> La Cave / Genève–France</p>
-          <Link to="/" aria-label="MTNR Studio, accueil" className="studio-footer__wordmark"><img src={studioLogo} alt="" width="500" height="500" loading="lazy" /><span>MTNR<b>.</b></span></Link>
+          <Link to="/" aria-label="MTNR Studio, accueil" className="studio-footer__wordmark"><img src={studioLogo} srcSet="/media/mtnr-logo-160.webp 160w, /media/mtnr-logo.webp 500w" sizes="80px" alt="" width="500" height="500" loading="lazy" decoding="async" /><span>MTNR<b>.</b></span></Link>
           <p>Un studio indépendant. Un collectif. Du son sans vernis.</p>
         </div>
         <div className="studio-footer__links">

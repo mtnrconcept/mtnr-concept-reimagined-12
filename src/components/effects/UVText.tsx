@@ -1,5 +1,4 @@
-
-import React, { useRef, useEffect, useState, ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { useTorch } from "./TorchContext";
 import { useUVMode } from "./UVModeContext";
 import { cn } from "@/lib/utils";
@@ -14,164 +13,88 @@ interface UVTextProps {
   position?: "default" | "absolute";
 }
 
+/** One layout read per beam update, independent of the message's length. */
+export function useUVReveal<T extends HTMLElement>(
+  enabled: boolean,
+  pointer: { x: number; y: number },
+  radius: number,
+  originalRef?: RefObject<HTMLElement>,
+) {
+  const elementRef = useRef<T>(null);
+  const pointerRef = useRef(pointer);
+  pointerRef.current = pointer;
+
+  const update = useCallback(() => {
+    const element = elementRef.current;
+    if (!enabled || document.hidden) {
+      if (element) element.style.visibility = "hidden";
+      if (originalRef?.current) originalRef.current.style.opacity = "1";
+      return;
+    }
+    if (!element) return;
+
+    const rect = element.getBoundingClientRect();
+    const x = pointerRef.current.x - rect.left;
+    const y = pointerRef.current.y - rect.top;
+    const dx = Math.max(0, -x, x - rect.width);
+    const dy = Math.max(0, -y, y - rect.height);
+    const illuminated = rect.width > 0 && rect.height > 0 && Math.hypot(dx, dy) < radius;
+
+    element.style.setProperty("--uv-x", `${x}px`);
+    element.style.setProperty("--uv-y", `${y}px`);
+    // visibility also keeps off-beam secrets out of the accessibility tree.
+    element.style.visibility = illuminated ? "visible" : "hidden";
+    if (originalRef?.current) originalRef.current.style.opacity = illuminated ? "0.22" : "1";
+  }, [enabled, radius, originalRef]);
+
+  useLayoutEffect(update, [update, pointer.x, pointer.y]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let frame: number | null = null;
+    const original = originalRef?.current;
+    const schedule = () => {
+      if (document.hidden) {
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = null;
+        update();
+        return;
+      }
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => { frame = null; update(); });
+    };
+    // Keep a stationary beam aligned while the page scrolls. No idle loop.
+    window.addEventListener("scroll", schedule, { capture: true, passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    document.addEventListener("visibilitychange", schedule);
+    return () => {
+      if (frame !== null) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+      document.removeEventListener("visibilitychange", schedule);
+      if (original) original.style.opacity = "1";
+    };
+  }, [enabled, update, originalRef]);
+
+  return elementRef;
+}
+
 export default function UVText({
-  text,
-  className,
-  hiddenText,
-  uvColor = "#D2FF3F", // Fluorescent yellow color to match reference image
-  textSize = "text-base",
-  opacity = 0.05,
-  position = "default"
+  text, className, hiddenText, uvColor = "#D2FF3F", textSize = "text-base", position = "default",
 }: UVTextProps) {
-  const textRef = useRef<HTMLDivElement>(null);
-  const hiddenTextRef = useRef<HTMLParagraphElement>(null);
   const { isTorchActive, mousePosition } = useTorch();
   const { uvMode } = useUVMode();
-  const [isIlluminated, setIsIlluminated] = useState(false);
+  const originalRef = useRef<HTMLDivElement>(null);
+  const secret = hiddenText || (typeof text === "string" ? text : "");
+  const active = isTorchActive && uvMode && Boolean(secret);
+  const secretRef = useUVReveal<HTMLParagraphElement>(active, mousePosition, 150, originalRef);
+  const mask = "radial-gradient(circle 150px at var(--uv-x, -10000px) var(--uv-y, -10000px), #000 35%, transparent 100%)";
 
-  useEffect(() => {
-    if (!isTorchActive || !textRef.current || !hiddenTextRef.current) return;
-
-    const handleMouseMove = () => {
-      if (!textRef.current || !hiddenTextRef.current) return;
-      
-      const rect = textRef.current.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      
-      // Distance from mouse to text center
-      const dx = mousePosition.x - centerX;
-      const dy = mousePosition.y - centerY;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      
-      // Uniquement visible en mode UV
-      const threshold = uvMode ? 100 : 0; // Rayon du masque de 100px
-      const newIsIlluminated = distance < threshold * 1.5 && uvMode;
-      
-      if (newIsIlluminated !== isIlluminated) {
-        setIsIlluminated(newIsIlluminated);
-      }
-
-      if (newIsIlluminated && uvMode) {
-        // Calculate intensity based on distance (stronger when closer)
-        const intensity = 1 - (distance / threshold);
-        
-        if (typeof hiddenText === 'string') {
-          // Diviser le texte en caractères pour un effet elliptique
-          const chars = hiddenText.split('');
-          const processedChars = chars.map((char, index) => {
-            // Estimer la position horizontale de ce caractère 
-            const charElement = document.createElement('span');
-            charElement.textContent = char;
-            charElement.style.display = 'inline-block';
-            document.body.appendChild(charElement);
-            const charWidth = charElement.getBoundingClientRect().width;
-            document.body.removeChild(charElement);
-            
-            // Position approximative du caractère (en pixels)
-            const charPosition = index * (charWidth || 8); // 8px par défaut
-            const charX = rect.left + charPosition;
-            
-            // Distance du caractère au curseur
-            const charDx = mousePosition.x - charX;
-            const charDy = mousePosition.y - centerY;
-            
-            // Distance elliptique (100px mask)
-            const ellipticalDistance = Math.sqrt((charDx * charDx) / 1 + (charDy * charDy) / 2.25);
-            const charVisibility = Math.max(0, 1 - ellipticalDistance / 100);
-            
-            return `<span style="opacity: ${charVisibility.toFixed(2)}; display: inline-block;">${char}</span>`;
-          });
-          
-          hiddenTextRef.current.innerHTML = processedChars.join('');
-          textRef.current.style.opacity = '0.3'; // Reduce original text opacity
-        } else {
-          const opacityValue = Math.min(1, intensity * 3);
-          hiddenTextRef.current.style.opacity = `${opacityValue}`;
-        }
-        
-        // Enhanced glow for UV mode with dynamic fluorescent yellow color
-        const glowSize = 25 * intensity;
-        const primaryGlow = uvColor;
-        const secondaryGlow = "#4FA9FF";
-        
-        hiddenTextRef.current.style.textShadow = `
-          0 0 ${glowSize}px ${primaryGlow}, 
-          0 0 ${glowSize * 2}px ${primaryGlow},
-          0 0 ${glowSize * 3}px ${secondaryGlow}
-        `;
-        
-        // Dynamic animation effects in UV mode
-        const time = Date.now() / 1000;
-        const vibrationX = Math.sin(time * 2) * 0.8;
-        const vibrationY = Math.cos(time * 1.8) * 0.8;
-        hiddenTextRef.current.style.transform = `translate(${vibrationX}px, ${vibrationY}px)`;
-        
-        // Add letter spacing for dramatic effect in UV mode
-        hiddenTextRef.current.style.letterSpacing = `${0.05 + (intensity * 0.1)}em`;
-      } else {
-        if (hiddenTextRef.current) {
-          hiddenTextRef.current.style.opacity = '0';
-          hiddenTextRef.current.style.textShadow = 'none';
-          hiddenTextRef.current.style.transform = '';
-          hiddenTextRef.current.style.letterSpacing = '';
-        }
-        if (textRef.current) {
-          textRef.current.style.opacity = '1';
-        }
-      }
-    };
-
-    if (isTorchActive) {
-      window.addEventListener('mousemove', handleMouseMove);
-      handleMouseMove(); // Initial calculation
-    }
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-    };
-  }, [isTorchActive, mousePosition, isIlluminated, uvColor, uvMode, hiddenText]);
-
-  // Auto-reveal hidden text if UV mode is active, regardless of mouse position
-  useEffect(() => {
-    if (!uvMode || !isTorchActive) {
-      // Réinitialiser le texte original si le mode UV est désactivé
-      if (textRef.current) {
-        textRef.current.style.opacity = '1';
-      }
-      if (hiddenTextRef.current) {
-        hiddenTextRef.current.style.opacity = '0';
-      }
-    }
-  }, [uvMode, isTorchActive]);
-
-  return (
-    <div className={cn(
-      "uv-text-container relative", 
-      position === "absolute" ? "absolute inset-0" : "",
-      className
-    )}>
-      <div 
-        ref={textRef} 
-        className={cn("visible select-none transition-opacity", textSize)}
-      >
-        {text}
-      </div>
-      
-      <p 
-        ref={hiddenTextRef}
-        className={cn(
-          "uv-hidden-text absolute top-0 left-0 w-full pointer-events-none select-none transition-opacity duration-300",
-          textSize
-        )}
-        style={{
-          opacity: 0, // Always start with opacity 0
-          color: uvMode ? "#D2FF3F" : uvColor,
-          backgroundColor: 'transparent', // Remove background
-        }}
-      >
-        {hiddenText || (typeof text === 'string' ? text : null)}
-      </p>
-    </div>
-  );
+  return <div className={cn("uv-text-container relative", position === "absolute" && "absolute inset-0", className)}>
+    <div ref={originalRef} className={textSize}>{text}</div>
+    {active && <p ref={secretRef} className={cn("studio-uv-reveal absolute top-0 left-0 w-full pointer-events-none select-none", textSize)}
+      style={{ visibility: "hidden", margin: 0, color: uvColor, background: "transparent", maskImage: mask, WebkitMaskImage: mask, textShadow: `0 0 8px ${uvColor}` }}>
+      {secret}
+    </p>}
+  </div>;
 }

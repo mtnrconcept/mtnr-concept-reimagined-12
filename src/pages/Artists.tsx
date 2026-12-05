@@ -11,27 +11,27 @@ import FlickeringNeonText from "@/components/effects/FlickeringNeonText";
 const artists = [
   {
     name: "U.D Sensei",
-    img: "/lovable-uploads/211284ce-8851-4248-8f65-0ea7e3c0c8ff.png",
+    img: "/media/artist-sensei.webp",
     desc: "Producteur maudit, MC, boss du son MTNR. Beat sale, vision claire.",
     secretCode: "FANTOME-1"
   },
   {
     name: "Mairo",
     displayName: "Hidden Code",
-    img: "/lovable-uploads/5688334d-9fa2-4439-9453-5a5b9cde0c81.png",
-    descWithTorch: "Trouve le code secret en enclanchant la lampe UV.",
-    descWithoutTorch: "Producteur de Talent, artiste au multiple casquettes, pas là pour rigoler.",
+    img: "/media/artist-mairo.webp",
+    descWithTorch: "Trouve le code secret en enclenchant la lampe UV.",
+    descWithoutTorch: "Producteur de talent, artiste aux multiples casquettes, pas là pour rigoler.",
     secretCode: "FANTOME-2"
   },
   {
     name: "Nevzed",
-    img: "/lovable-uploads/62a9a9d9-c7b1-4cce-b401-180c42e9a514.png",
+    img: "/media/artist-nevzed.webp",
     desc: "Rappeur, groove noir, punchlines crasses, flow toujours under.",
     secretCode: "FANTOME-3"
   },
   {
     name: "Aray",
-    img: "/lovable-uploads/07c10d93-651e-4ab2-a2d1-66268cbb231b.png",
+    img: "/media/artist-aray.webp",
     desc: "L'ombre du mic, plume acide, chronique la ruelle.",
     secretCode: "FANTOME-4"
   }
@@ -56,7 +56,14 @@ export default function Artists() {
               const name = isHidden ? a.displayName || a.name : a.name;
               const bio = index === 1 ? (isTorchActive ? a.descWithTorch : a.descWithoutTorch) : a.desc;
               return <article key={a.name} className="studio-artist-card">
-                <img src={isHidden ? "/lovable-uploads/anonymous.png" : a.img} alt="" width="480" height="480" loading="lazy" decoding="async" />
+                <img
+                  src={isHidden ? "/media/artist-anonymous.webp" : a.img}
+                  srcSet={isHidden
+                    ? "/media/artist-anonymous-360.webp 360w, /media/artist-anonymous.webp 623w"
+                    : `${a.img.replace(".webp", "-360.webp")} 360w, ${a.img} 720w`}
+                  sizes="(max-width: 575px) 42vw, (max-width: 1400px) 24vw, 324px"
+                  alt="" width="480" height="480" loading="lazy" decoding="async"
+                />
                 <div className="studio-artist-card__text">
                   <p className="studio-kicker"><span>MTNR / 0{index + 1}</span></p>
                   <h3>{isHidden ? <ElectricText text={name} color="#D2FF3F" intensity="high" size="lg" /> : name}</h3>

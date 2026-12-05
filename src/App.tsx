@@ -1,163 +1,106 @@
-import { Toaster } from "@/components/ui/toaster"
-import { Toaster as Sonner } from "@/components/ui/sonner"
-import { TooltipProvider } from "@/components/ui/tooltip"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { Component, Suspense, lazy, useEffect, type ReactNode } from "react"
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom"
-import { Suspense, useCallback, useEffect, type ReactNode } from "react"
-import { MotionConfig, useReducedMotion } from "framer-motion"
-import { ParticleEffect } from "./components/effects/ParticleEffect"
+import { MotionConfig } from "framer-motion"
 import { TorchProvider, useTorch } from "./components/effects/TorchContext"
 import { UVModeProvider, useUVMode } from "./components/effects/UVModeContext"
 import { TorchToggle, recordArtistsVisit } from "./components/effects/TorchToggle"
-import TorchIndicator from "./components/effects/TorchIndicator"
-import { NavigationProvider } from "./components/effects/NavigationContext"
 import Home from "./pages/Home"
-import Artists from "./pages/Artists"
-import Contact from "./pages/Contact"
-import NotFound from "./pages/NotFound"
-import WhatWeDo from "./pages/WhatWeDo"
-import Book from "./pages/Book"
-import PageTransition from "./components/PageTransition"
-import PageTransitionEffect from "./components/PageTransitionEffect"
-import { checkFeatureSupport } from "@/lib/feature-detection"
 import Navbar from "./components/Navbar"
-import ParallaxScene from "./components/ParallaxScene"
-import UVPageSecrets from "./components/effects/UVPageSecrets"
-import VideoSplash from "./components/VideoSplash"
-import { NavigationEventsProvider } from "./providers/NavigationEvents"
+import PageTransition from "./components/PageTransition"
 
-const queryClient = new QueryClient()
+// The home page is ready immediately; booking, video and form dependencies only
+// load when their routes are opened. UV secrets are an opt-in enhancement.
+const Artists = lazy(() => import("./pages/Artists"))
+const Contact = lazy(() => import("./pages/Contact"))
+const WhatWeDo = lazy(() => import("./pages/WhatWeDo"))
+const Book = lazy(() => import("./pages/Book"))
+const NotFound = lazy(() => import("./pages/NotFound"))
+const UVPageSecrets = lazy(() => import("./components/effects/UVPageSecrets"))
 
-type RouteListener = (path: string) => void
-const routeListeners = new Set<RouteListener>()
-
-const subscribeToRouteChanges = (listener: RouteListener) => {
-  routeListeners.add(listener)
-  return () => routeListeners.delete(listener)
+const routeNames: Record<string, string> = {
+  "/": "Studio indépendant · Genève / France",
+  "/what-we-do": "Le studio et les prestations",
+  "/artists": "Les artistes de la Cave",
+  "/contact": "Contacter le studio",
+  "/book": "Préparer une session",
 }
 
-const emitRouteChange = (path: string) => {
-  routeListeners.forEach((listener) => listener(path))
+function RoutePending() {
+  return <main id="main-content" className="studio-route-pending" aria-busy="true"
+    style={{ minHeight: "70svh", padding: "calc(var(--studio-nav-height, 76px) + 72px) 8vw", color: "var(--studio-paper, #f2f0e9)" }}>
+    <p className="studio-kicker" role="status">Le studio s’ouvre…</p>
+  </main>
 }
 
-const UVCornerLabel = () => {
+class RouteErrorBoundary extends Component<{ children: ReactNode; fallback?: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() { return { failed: true } }
+
+  render() {
+    if (!this.state.failed) return this.props.children
+    if ("fallback" in this.props) return this.props.fallback
+    return <main id="main-content" className="studio-route-pending"
+      style={{ minHeight: "70svh", padding: "calc(var(--studio-nav-height, 76px) + 72px) 8vw", color: "var(--studio-paper, #f2f0e9)" }}>
+      <h1>Cette page n’a pas pu se charger.</h1>
+      <p>Vérifie ta connexion, puis réessaie.</p>
+      <button type="button" className="studio-button studio-button--primary" onClick={() => window.location.reload()}>Réessayer</button>
+    </main>
+  }
+}
+
+function OptionalUVLayer() {
   const { uvMode } = useUVMode()
   const { isTorchActive } = useTorch()
-
-  if (!isTorchActive || !uvMode) return null
-
-  return <div className="uv-corner-label">UV</div>
-}
-
-const RouteTracker = () => {
-  const location = useLocation()
-
-  useEffect(() => {
-    recordArtistsVisit(location.pathname)
-  }, [location.pathname])
-
-  return null
-}
-
-const RouteAnnouncer = () => {
-  const location = useLocation()
-
-  useEffect(() => {
-    emitRouteChange(location.pathname)
-  }, [location.pathname])
-
-  return null
+  if (!uvMode || !isTorchActive) return null
+  return <RouteErrorBoundary fallback={null}>
+    <Suspense fallback={null}>
+      <div id="uv-page-secrets-container" className="relative"><UVPageSecrets /></div>
+    </Suspense>
+  </RouteErrorBoundary>
 }
 
 function AppContent() {
   const location = useLocation()
-  const reduceMotion = useReducedMotion()
+  const pageName = routeNames[location.pathname] ?? "Page introuvable"
 
   useEffect(() => {
-    checkFeatureSupport('vr')
-    checkFeatureSupport('ambient-light-sensor')
-    checkFeatureSupport('battery')
-  }, [])
+    recordArtistsVisit(location.pathname)
+    document.title = `MTNR Studio | ${pageName}`
+  }, [location.pathname, pageName])
 
-  return (
-    <>
-      {!reduceMotion && <VideoSplash />}
-      <div className="app-container">
-        <Navbar />
-        <div className="content-container">
-          {!reduceMotion && <ParallaxScene />}
-          <PageTransitionEffect />
-          <PageTransition keyId={location.pathname}>
-            <Routes location={location} key={location.pathname}>
-              <Route path="/" element={<Home />} />
-              <Route path="/what-we-do" element={<WhatWeDo />} />
-              <Route path="/artists" element={<Artists />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/book" element={<Book />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-
-            <div id="uv-page-secrets-container" className="relative">
-              <UVPageSecrets />
-            </div>
-          </PageTransition>
-          <UVCornerLabel />
-        </div>
+  return <>
+    <div className="app-container">
+      <Navbar />
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{pageName}</div>
+      <div className="content-container">
+        <PageTransition keyId={location.pathname}>
+          <RouteErrorBoundary key={location.pathname}>
+            <Suspense fallback={<RoutePending />}>
+              <Routes location={location}>
+                <Route path="/" element={<Home />} />
+                <Route path="/what-we-do" element={<WhatWeDo />} />
+                <Route path="/artists" element={<Artists />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/book" element={<Book />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </RouteErrorBoundary>
+          <OptionalUVLayer />
+        </PageTransition>
       </div>
-    </>
-  )
+    </div>
+    <TorchToggle />
+  </>
 }
 
-function NavigationEventsBoundary({ children }: { children: ReactNode }) {
-  const { uvMode } = useUVMode()
-  const reduceMotion = useReducedMotion()
-
-  const pickVideoSrc = useCallback(
-    () => {
-      if (reduceMotion) return null
-      return uvMode
-        ? "/lovable-uploads/videouv.mp4"
-        : "/lovable-uploads/videonormale.mp4"
-    },
-    [uvMode, reduceMotion]
-  )
-
-  const subscribe = useCallback((listener: RouteListener) => subscribeToRouteChanges(listener), [])
-
-  return (
-    <NavigationEventsProvider pickVideoSrc={pickVideoSrc} subscribeToRoute={subscribe}>
-      {children}
-    </NavigationEventsProvider>
-  )
-}
-
-const App = () => (
-  <MotionConfig reducedMotion="user">
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <UVModeProvider>
-        <TorchProvider>
-          <NavigationProvider>
-            <NavigationEventsBoundary>
-              <Toaster />
-              <Sonner />
-              <BrowserRouter>
-                <Suspense fallback={null}>
-                  <RouteTracker />
-                  <RouteAnnouncer />
-                  <AppContent />
-                </Suspense>
-                <TorchToggle />
-                <TorchIndicator />
-              </BrowserRouter>
-              <ParticleEffect />
-            </NavigationEventsBoundary>
-          </NavigationProvider>
-        </TorchProvider>
-      </UVModeProvider>
-    </TooltipProvider>
-  </QueryClientProvider>
-  </MotionConfig>
-)
+const App = () => <MotionConfig reducedMotion="user">
+  <UVModeProvider>
+    <TorchProvider>
+      <BrowserRouter><AppContent /></BrowserRouter>
+    </TorchProvider>
+  </UVModeProvider>
+</MotionConfig>
 
 export default App
