@@ -161,9 +161,8 @@ export default function Book() {
                       } />
                       
                       <div className="pt-4">
-                        <Button type="button" onClick={handleNextStep} className="w-full relative overflow-hidden group hover:text-black font-black tracking-wider py-6 text-lg flex items-center justify-center gap-2">
-                          <span className="absolute inset-0 bg-[#D2FF3F] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 z-0"></span>
-                          <span className="relative z-10">Étape suivante</span> <ChevronRight className="h-5 w-5 relative z-10" />
+                        <Button type="button" onClick={handleNextStep} className="studio-button studio-button--primary w-full">
+                          <span>Étape suivante</span> <ChevronRight className="h-5 w-5" aria-hidden="true" />
                         </Button>
                       </div>
                     </div>
@@ -203,6 +202,8 @@ export default function Book() {
                               <div className="flex items-center gap-4">
                                 <FormControl className="flex-1">
                                   <Slider 
+                                    aria-label="Durée estimée en minutes"
+                                    aria-valuetext={`${value || 60} minutes`}
                                     min={30} 
                                     max={240} 
                                     step={15} 
@@ -355,8 +356,7 @@ export default function Book() {
                           onClick={() => setActiveTab("infos")} 
                           className="studio-button studio-button--ghost w-full sm:w-auto"
                         >
-                          <span className="absolute inset-0 bg-transparent group-hover:bg-yellow-400/10 transition-colors duration-300 z-0"></span>
-                          <span className="relative z-10"><ChevronLeft className="h-5 w-5 inline mr-2" /> Retour</span>
+                          <ChevronLeft className="h-5 w-5" aria-hidden="true" /><span>Retour</span>
                         </Button>
                         
                         <Button 
