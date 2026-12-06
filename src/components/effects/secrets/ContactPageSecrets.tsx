@@ -2,14 +2,21 @@
 import React, { useState, useEffect } from 'react';
 import UVHiddenMessage from '../UVHiddenMessage';
 import UVHiddenCode from '../UVHiddenCode';
-import UVSecretMessage from '../UVSecretMessage';
 import UVDecryptMessage from '../UVDecryptMessage';
+import { useTorch } from '../TorchContext';
+import { useUVMode } from '../UVModeContext';
+import { useUVReveal } from '../UVText';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 
 export default function ContactPageSecrets() {
+  const { isTorchActive, mousePosition } = useTorch();
+  const { uvMode } = useUVMode();
+  const authRef = useUVReveal<HTMLDivElement>(isTorchActive && uvMode, mousePosition, 200, {
+    containOnMobile: true, interactive: true,
+  });
   const [codeInput, setCodeInput] = useState("");
   const [isVerified, setIsVerified] = useState(false);
   const [showSecretPage, setShowSecretPage] = useState(false);
@@ -60,7 +67,7 @@ export default function ContactPageSecrets() {
         offsetY={30}
       />
       
-      <div className="absolute" style={{ 
+      <div ref={authRef} className="absolute uv-viewport-bound" data-torch-drag-ignore style={{
         top: '50%', 
         right: '15%',
         transform: 'translateY(-50%)',
@@ -249,16 +256,6 @@ export default function ContactPageSecrets() {
         color="#D946EF"
       />
       
-      {/* Script pour rendre visible le bloc d'authentification quand il est illuminé par la torche UV */}
-      <UVSecretMessage
-        message=""
-        position={{ x: 85, y: 50 }}
-        depth="0.2"
-        color="transparent"
-        size="1.5rem"
-        rotation={0}
-        revealTargetId="uv-auth-block"
-      />
     </>
   );
 }

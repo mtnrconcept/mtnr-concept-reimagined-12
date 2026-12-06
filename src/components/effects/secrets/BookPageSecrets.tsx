@@ -15,6 +15,7 @@ export default function BookPageSecrets() {
       
       <UVSecretMessage 
         message="RENDS-TOI À LA PAGE CONTACTS" 
+        className="uv-book-contact-clue"
         position={{ x: 50, y: 60 }}
         color="#D2FF3F"
         size="1.8rem"
@@ -29,6 +30,7 @@ export default function BookPageSecrets() {
       
       <UVHiddenCode
         code={`DOCUMENT ID: UV-734\nSECURITY: LEVEL 9\nEYES ONLY\nDESTROY AFTER READING\nAUTH CODE: NEBULA-7`}
+        className="uv-book-document-clue"
         position={{ x: 75, y: 60 }}
         fontSize="0.7rem"
         color="#D946EF"

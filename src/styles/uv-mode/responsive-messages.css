@@ -1,0 +1,73 @@
+/* Text masks reveal real, wrapping text instead of estimating single-line glyph positions. */
+.studio-uv-code-copy {
+  margin: 0;
+  padding: 8px;
+  font: inherit;
+  line-height: 1.4;
+  letter-spacing: .05em;
+  white-space: pre;
+}
+
+.uv-text-container,
+.studio-uv-original,
+.studio-uv-reveal {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.uv-mode-active .uv-hidden-code.uv-viewport-bound,
+.uv-mode-active .decrypt-message.uv-viewport-bound {
+  /* Transform animations would compete with the measured viewport correction. */
+  animation: none;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .uv-viewport-bound {
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 0;
+    max-width: calc(var(--uv-viewport-width, 100vw) - 32px) !important;
+    translate: var(--uv-fit-x, 0px) var(--uv-fit-y, 0px);
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    font-size: clamp(.75rem, var(--uv-font-size, 1rem), 1.25rem) !important;
+    line-height: 1.45;
+  }
+
+  .uv-hidden-code.uv-viewport-bound {
+    transform: none !important;
+  }
+
+  .studio-uv-code-copy {
+    max-width: 100%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .uv-secret-message.uv-viewport-bound {
+    transform: translate(-50%, -50%) !important;
+  }
+
+  /* Both copies share a grid cell: a longer secret reserves its full height. */
+  .uv-text-container { display: grid; }
+  .uv-text-container > .studio-uv-original,
+  .uv-text-container > .studio-uv-reveal {
+    grid-area: 1 / 1;
+    position: static !important;
+    max-width: 100%;
+    align-self: start;
+  }
+
+  #uv-auth-block {
+    width: 250px;
+    max-height: var(--uv-available-height, calc(var(--uv-viewport-height, 100dvh) - 32px));
+    overflow-y: auto;
+    white-space: normal !important;
+  }
+  #uv-auth-block input { font-size: 16px; }
+
+  /* These clues shared the same desktop anchor; leave room for mobile wrapping. */
+  .uv-book-contact-clue { top: 54% !important; }
+  .uv-book-document-clue { top: 72% !important; }
+}
