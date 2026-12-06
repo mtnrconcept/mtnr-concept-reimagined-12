@@ -1,0 +1,93 @@
+/* Small discoverable inscriptions. Their layout is stable with the UV off. */
+.editorial-uv-note {
+  position: relative;
+  display: grid;
+  width: min(100%, 26rem);
+  min-width: 0;
+  min-height: 3.75rem;
+  isolation: isolate;
+  pointer-events: none;
+  user-select: none;
+}
+
+.editorial-uv-note__trace,
+.editorial-uv-note__message {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+
+.editorial-uv-note__trace {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: #859478;
+  font: .54rem/1.6 var(--studio-mono);
+  text-transform: uppercase;
+  letter-spacing: .075em;
+}
+
+.editorial-uv-note__trace > .studio-symbol {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  color: #a2b98b;
+  transform: rotate(-12deg);
+}
+
+.editorial-uv-note__trace > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.editorial-uv-note__trace i {
+  display: inline-block;
+  width: 2px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.editorial-uv-note__trace > b {
+  flex: 1;
+  height: 1px;
+  min-width: 14px;
+  max-width: 68px;
+  opacity: .5;
+  background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 7px);
+}
+
+.editorial-uv-note .editorial-uv-note__message {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: min(100%, calc(var(--uv-viewport-width, 100vw) - 32px)) !important;
+  margin: 0;
+  padding: 3px 0;
+  color: var(--editorial-uv-ink, #ddafff);
+  background: transparent;
+  font: 500 italic 1.125rem/1.45 var(--studio-copy);
+  letter-spacing: .015em;
+  text-shadow: 0 0 8px #c17cff70, 0 0 22px #bb68ff25;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.editorial-uv-note--margin .editorial-uv-note__trace > .studio-symbol {
+  transform: rotate(12deg);
+}
+
+.editorial-uv-note--footer .editorial-uv-note__trace > .studio-symbol {
+  transform: rotate(30deg);
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .editorial-uv-note { width: min(100%, 24rem); }
+  .editorial-uv-note .editorial-uv-note__message { transform: none; }
+}
+
+@media print {
+  .editorial-uv-note { display: none !important; }
+}

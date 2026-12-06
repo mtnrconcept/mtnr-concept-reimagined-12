@@ -3,6 +3,7 @@ import { useTorch } from "./TorchContext";
 import { useUVMode } from "./UVModeContext";
 import { cn } from "@/lib/utils";
 import { fitUVToMobileViewport } from "@/lib/uv-viewport";
+import { STUDIO_MOTION_UPDATED } from "@/lib/motion-events";
 
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -89,6 +90,7 @@ export function useUVReveal<T extends HTMLElement>(
     // Keep a stationary beam aligned while the page scrolls. No idle loop.
     window.addEventListener("scroll", schedule, { capture: true, passive: true });
     window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener(STUDIO_MOTION_UPDATED, schedule);
     window.visualViewport?.addEventListener("resize", schedule, { passive: true });
     window.visualViewport?.addEventListener("scroll", schedule, { passive: true });
     document.addEventListener("visibilitychange", schedule);
@@ -101,6 +103,7 @@ export function useUVReveal<T extends HTMLElement>(
       if (frame !== null) cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule, true);
       window.removeEventListener("resize", schedule);
+      window.removeEventListener(STUDIO_MOTION_UPDATED, schedule);
       window.visualViewport?.removeEventListener("resize", schedule);
       window.visualViewport?.removeEventListener("scroll", schedule);
       document.removeEventListener("visibilitychange", schedule);

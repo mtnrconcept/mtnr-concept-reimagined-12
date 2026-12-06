@@ -1,0 +1,49 @@
+/* A stationary mask lets moving paint pass beneath the UV beam. */
+.uv-paint-splash {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1024 / 683;
+  pointer-events: none;
+  user-select: none;
+}
+.uv-paint-splash__filters { position: absolute; inset: 0 auto auto 0; overflow: hidden; }
+.uv-paint-splash__art { position: absolute; inset: 0; transform: rotate(var(--paint-rotation, 0deg)); }
+.uv-paint-splash__art--base { opacity: var(--paint-opacity-base, 1); }
+.uv-paint-splash .uv-paint-splash__image { display: block; width: 100%; height: 100%; object-fit: contain; }
+.uv-paint-splash__base { filter: var(--paint-base-filter, none); }
+.uv-paint-splash__reveal {
+  position: absolute;
+  /* Leave room for rotated tips and their glow without rotating the mask.
+     18.75% of this 160% box puts its art back on the original image bounds. */
+  inset: -30%;
+  opacity: var(--paint-opacity-uv, 1);
+  pointer-events: none;
+}
+.uv-paint-splash__reveal > .uv-paint-splash__art { inset: 18.75%; }
+
+/* Existing pages keep their parallax shell; their two image copies animate
+   together inside it, never moving the beam's coordinate system. */
+.contact-page .contact-paint {
+  --paint-rotation: -12deg;
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+}
+.booking-paint .uv-paint-splash__image {
+  animation: booking-paint-arrive 1.2s cubic-bezier(.16, 1, .3, 1) both;
+  animation-play-state: paused;
+}
+.lab-paint[data-ambient-running="true"] .uv-paint-splash__image,
+.contact-paint[data-ambient-running="true"] .uv-paint-splash__image,
+.booking-paint[data-ambient-running="true"] .uv-paint-splash__image { animation-play-state: running; }
+.lab-paint[data-ambient-running="false"] .uv-paint-splash__image,
+.contact-paint[data-ambient-running="false"] .uv-paint-splash__image,
+.booking-paint[data-ambient-running="false"] .uv-paint-splash__image { animation-play-state: paused; }
+.booking-page[data-ambient-enabled="false"] .booking-paint .uv-paint-splash__image { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .uv-paint-splash .uv-paint-splash__image { animation: none !important; }
+}
+@media print {
+  .uv-paint-splash__reveal { display: none !important; }
+}

@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUpRight, Mail, Pause, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import Footer from "@/components/Footer";
 import { ContactSignal } from "@/components/studio/ContactSignal";
+import { UVPaintSplash } from "@/components/effects/UVPaintSplash";
 import { useAmbientMotion } from "@/hooks/useAmbientMotion";
 import { useStudioMotion } from "@/hooks/useStudioMotion";
 import { studioEmail } from "@/lib/studio-brand";
@@ -14,7 +15,7 @@ export default function Contact() {
   const [messageLength, setMessageLength] = useState(0);
   const [paused, setPaused] = useState(false);
   const ambientRef = useAmbientMotion<HTMLDivElement>({ paused });
-  const motionRef = useStudioMotion<HTMLDivElement>();
+  const motionRef = useStudioMotion<HTMLDivElement>({ paused, mobileParallax: true });
 
   useEffect(() => {
     const target = document.getElementById(window.location.hash.slice(1));
@@ -60,8 +61,7 @@ export default function Contact() {
               </div>
               <div className="contact-hero__art">
                 <div className="contact-paint" data-parallax="-0.11" data-ambient aria-hidden="true">
-                  <img src="/media/studio-paint-splash-1024.webp" srcSet="/media/studio-paint-splash-640.webp 640w, /media/studio-paint-splash-1024.webp 1024w"
-                    sizes="(max-width: 700px) 100vw, 55vw" width="1024" height="683" alt="" decoding="async" draggable={false} />
+                  <UVPaintSplash eager sizes="(max-width: 700px) 100vw, 55vw" />
                 </div>
                 <ContactSignal />
                 <div className="contact-hero__tag" data-parallax="0.12" aria-hidden="true"><span>LA CAVE / MTNR</span><strong>Branche<br />ton idée.</strong><i><StudioSymbol name="arrow-up-right" /></i></div>

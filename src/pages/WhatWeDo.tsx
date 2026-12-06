@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import { StudioLink } from "@/components/StudioEditorial";
 import { StudioConsole } from "@/components/studio/StudioConsole";
 import UVText from "@/components/effects/UVText";
+import { UVPaintSplash } from "@/components/effects/UVPaintSplash";
 import { useStudioMotion } from "@/hooks/useStudioMotion";
 import { useAmbientMotion } from "@/hooks/useAmbientMotion";
 import "@/styles/studio-lab.css";
@@ -45,16 +46,14 @@ const values = [
 ] as const;
 
 function PaintSplash({ className = "", eager = false }: { className?: string; eager?: boolean }) {
-  return <img className={`lab-paint__image ${className}`} src="/media/studio-paint-splash-1024.webp"
-    srcSet="/media/studio-paint-splash-640.webp 640w, /media/studio-paint-splash-1024.webp 1024w"
-    sizes="(max-width: 600px) 100vw, 55vw" width="1024" height="683" alt="" aria-hidden="true"
-    loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} />;
+  return <UVPaintSplash imageClassName={`lab-paint__image ${className}`} eager={eager}
+    sizes="(max-width: 600px) 100vw, 55vw" />;
 }
 
 export default function WhatWeDo() {
   const [paused, setPaused] = useState(false);
   const ambientRef = useAmbientMotion<HTMLDivElement>({ paused });
-  const motionRef = useStudioMotion<HTMLDivElement>();
+  const motionRef = useStudioMotion<HTMLDivElement>({ paused, mobileParallax: true });
   useEffect(() => {
     const target = document.getElementById(window.location.hash.slice(1));
     if (target) {

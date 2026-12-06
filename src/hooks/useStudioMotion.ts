@@ -1,6 +1,8 @@
 import { useEffect, useRef, type RefObject } from "react";
+import { STUDIO_MOTION_UPDATED } from "@/lib/motion-events";
 
 type DataConnection = EventTarget & { saveData?: boolean };
+type StudioMotionOptions = { paused?: boolean; mobileParallax?: boolean };
 type Point = { x: number; y: number } | null;
 type MotionElement = {
   node: HTMLElement;
@@ -17,7 +19,9 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
  * data-parallax="0.1" and/or data-reveal elements. CSS owns the transforms.
  * Only event-driven frames are scheduled; content is visible without JS.
  */
-export function useStudioMotion<T extends HTMLElement>(): RefObject<T> {
+export function useStudioMotion<T extends HTMLElement>(
+  { paused = false, mobileParallax = false }: StudioMotionOptions = {},
+): RefObject<T> {
   const ref = useRef<T>(null);
 
   useEffect(() => {
@@ -57,8 +61,12 @@ export function useStudioMotion<T extends HTMLElement>(): RefObject<T> {
       let saved = originalStyles.get(node);
       if (!saved) { saved = new Map(); originalStyles.set(node, saved); }
       if (!saved.has(property)) saved.set(property, node.style.getPropertyValue(property));
-      if (node.style.getPropertyValue(property) !== value) node.style.setProperty(property, value);
+      if (node.style.getPropertyValue(property) === value) return false;
+      node.style.setProperty(property, value);
+      return true;
     };
+
+    const notifyPosition = () => root.dispatchEvent(new Event(STUDIO_MOTION_UPDATED, { bubbles: true }));
 
     const resetPointer = ({ node, scene, tilt }: MotionElement) => {
       if (scene) { set(node, "--scene-x", "0"); set(node, "--scene-y", "0"); }
@@ -69,12 +77,14 @@ export function useStudioMotion<T extends HTMLElement>(): RefObject<T> {
     };
 
     const resetMotion = () => {
+      let positionChanged = false;
       elements.forEach(element => {
         resetPointer(element);
-        if (element.scene) set(element.node, "--scene-scroll", "0px");
-        if (element.parallax !== null) set(element.node, "--parallax-y", "0px");
+        if (element.scene) positionChanged = set(element.node, "--scene-scroll", "0px") || positionChanged;
+        if (element.parallax !== null) positionChanged = set(element.node, "--parallax-y", "0px") || positionChanged;
         element.offset = 0;
       });
+      if (positionChanged) notifyPosition();
     };
 
     const cancelFrame = () => {
@@ -102,6 +112,7 @@ export function useStudioMotion<T extends HTMLElement>(): RefObject<T> {
       });
       pointerUpdates.clear();
 
+      let positionChanged = false;
       measurements.forEach(({ element, point, hasPoint, rect }) => {
         const { node, scene, tilt, parallax } = element;
         if (hasPoint) {
@@ -125,12 +136,16 @@ export function useStudioMotion<T extends HTMLElement>(): RefObject<T> {
         // Remove our previous translation from the measured position so an
         // element that transforms itself cannot accumulate scroll feedback.
         const centerDistance = height / 2 - (rect.top - element.offset + rect.height / 2);
-        if (scene) set(node, "--scene-scroll", clamp(centerDistance * 0.18, -70, 70).toFixed(2) + "px");
+        const mobile = !desktop.matches;
+        if (scene) positionChanged = set(node, "--scene-scroll", clamp(centerDistance * (mobile ? 0.1 : 0.18), mobile ? -38 : -70, mobile ? 38 : 70).toFixed(2) + "px") || positionChanged;
         if (parallax !== null) {
-          element.offset = clamp(centerDistance * parallax, -80, 80);
-          set(node, "--parallax-y", element.offset.toFixed(2) + "px");
+          element.offset = clamp(centerDistance * parallax, mobile ? -38 : -80, mobile ? 38 : 80);
+          positionChanged = set(node, "--parallax-y", element.offset.toFixed(2) + "px") || positionChanged;
         }
       });
+      // UV scroll listeners may have read geometry earlier in this frame.
+      // Notify after our writes so a stationary beam can settle accurately.
+      if (positionChanged) notifyPosition();
     };
 
     const schedule = () => {
@@ -158,9 +173,9 @@ export function useStudioMotion<T extends HTMLElement>(): RefObject<T> {
     const showAll = () => reveals.forEach(node => node.classList.add("is-revealed"));
 
     const configure = () => {
-      enabled = !reduced.matches && desktop.matches && !connection?.saveData;
+      enabled = !paused && !reduced.matches && (desktop.matches || mobileParallax) && !connection?.saveData;
       root.dataset.motionActive = String(enabled && !document.hidden);
-      if (reduced.matches || connection?.saveData) {
+      if (paused || reduced.matches || connection?.saveData) {
         showAll();
         revealObserver?.disconnect();
       }
@@ -209,7 +224,7 @@ export function useStudioMotion<T extends HTMLElement>(): RefObject<T> {
     elements.forEach(({ node, scene, tilt }) => {
       if (!scene && !tilt) return;
       const move = (event: PointerEvent) => {
-        if (!enabled || document.hidden || event.pointerType !== "mouse" || !visible.has(node)) return;
+        if (!enabled || !desktop.matches || document.hidden || event.pointerType !== "mouse" || !visible.has(node)) return;
         pointerUpdates.set(node, { x: event.clientX, y: event.clientY });
         schedule();
       };
@@ -273,7 +288,7 @@ export function useStudioMotion<T extends HTMLElement>(): RefObject<T> {
       delete root.dataset.motionReady;
       delete root.dataset.motionActive;
     };
-  }, []);
+  }, [paused, mobileParallax]);
 
   return ref;
 }

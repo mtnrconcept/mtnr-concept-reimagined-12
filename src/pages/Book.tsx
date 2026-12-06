@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Check, Clock3, Mail, Pause, Play } from "lucide-react";
 import Footer from "@/components/Footer";
 import { SessionPass } from "@/components/studio/SessionPass";
+import { UVPaintSplash } from "@/components/effects/UVPaintSplash";
 import { studioEmail } from "@/lib/studio-brand";
 import { offerPriceLabel, studioOffers } from "@/lib/studio-pricing";
 import { useStudioMotion } from "@/hooks/useStudioMotion";
@@ -78,7 +79,7 @@ export default function Book() {
   const { search } = useLocation();
   const [paused, setPaused] = useState(false);
   const ambientRef = useAmbientMotion<HTMLDivElement>({ paused });
-  const motionRef = useStudioMotion<HTMLDivElement>();
+  const motionRef = useStudioMotion<HTMLDivElement>({ paused, mobileParallax: true });
   const formRef = useRef<HTMLFormElement>(null);
   const focusRequest = useRef<string | null>(null);
   const [values, setValues] = useState<BookingValues>(initialValues);
@@ -176,7 +177,7 @@ export default function Book() {
       <header className="booking-hero"><div className="booking-hero__grid" aria-hidden="true" /><div className="studio-width">
         <div className="booking-hero__topline"><p className="studio-kicker"><span>04 /</span> La Cave / Sessions</p><span>UNE IDÉE. UNE PRISE. TA SIGNATURE.</span><button type="button" className="booking-motion-toggle" onClick={() => setPaused(current => !current)} aria-pressed={paused} aria-label={paused ? "Reprendre les animations" : "Mettre toutes les animations en pause"}>{paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}<span>{paused ? "Reprendre" : "Animations"}</span></button></div>
         <div className="booking-hero__layout"><div className="booking-hero__copy"><p className="booking-eyebrow"><i /> LE SON COMMENCE ICI.</p><h1>Ta<br /><span className="booking-outline">prochaine</span><br /><span className="booking-neon" data-ambient>prise.<span aria-hidden="true" className="booking-neon__glow">prise.</span></span></h1><p className="booking-hero__lede">Une voix à poser. Un morceau à finir.<br />Un univers à construire.<br /><strong>Raconte-nous ce que tu as en tête.</strong></p><div className="studio-actions"><a href="#booking-request" className="studio-button studio-button--primary">Préparer ma demande <ArrowDown size={17} aria-hidden="true" /></a><Link to="/what-we-do" className="booking-inline-link">Le studio <ArrowUpRight size={16} aria-hidden="true" /></Link></div></div>
-          <div className="booking-hero__art"><div className="booking-paint" data-parallax="-0.1" data-ambient aria-hidden="true"><img src="/media/studio-paint-splash-1024.webp" srcSet="/media/studio-paint-splash-640.webp 640w, /media/studio-paint-splash-1024.webp 1024w" sizes="(max-width: 600px) 100vw, 55vw" width="1024" height="683" alt="" decoding="async" draggable={false} /></div><SessionPass /></div>
+          <div className="booking-hero__art"><div className="booking-paint" data-parallax="-0.1" data-ambient aria-hidden="true"><UVPaintSplash eager sizes="(max-width: 600px) 100vw, 55vw" /></div><SessionPass /></div>
         </div><div className="booking-hero__bottom"><span>GENÈVE <StudioSymbol name="arrow-left-right" /> FRANCE</span><span>DU BRIEF À LA CABINE.</span><span>DEUX ÉTAPES POUR EN PARLER. <StudioSymbol name="arrow-down-right" /></span></div>
       </div></header>
 

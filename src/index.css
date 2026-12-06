@@ -19,3 +19,6 @@
 
 /* Service pages, practical guides and the studio directory. */
 @import './styles/editorial.css';
+
+/* Layered artwork and motion keep the reading pages in the Cave's visual world. */
+@import './styles/editorial-depth.css';
