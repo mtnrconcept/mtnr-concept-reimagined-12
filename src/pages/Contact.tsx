@@ -82,6 +82,11 @@ export default function Contact() {
                 <a href={`mailto:${studioEmail}`}>{studioEmail}<ArrowUpRight size={19} aria-hidden="true" /></a>
                 <p>Tu préfères écrire directement ? Cette adresse ouvre aussi ton application e-mail.</p>
               </div>
+              <div className="contact-address">
+                <span>GENÈVE · ACCÈS SUR RENDEZ-VOUS</span>
+                <p>La Cave accueille les artistes de Genève et de France voisine. Pour préserver l’intimité du lieu, l’adresse exacte est communiquée après échange et confirmation de ton projet.</p>
+                <Link to="/tarifs-studio" className="contact-text-link">Consulter les tarifs <ArrowUpRight size={16} aria-hidden="true" /></Link>
+              </div>
               <div className="contact-tip"><span aria-hidden="true"><StudioSymbol name="asterisk" /></span><p>Un lien vers ton son, quelques références ou les grandes lignes de ton idée : de quoi lancer la conversation.</p></div>
             </aside>
 

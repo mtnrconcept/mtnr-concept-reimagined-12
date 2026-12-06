@@ -14,6 +14,8 @@ export default defineConfig(({ mode }) => ({
     mode === 'development' &&
     componentTagger(),
   ].filter(Boolean),
+  // All pre-rendered routes must have their styles before JavaScript hydrates.
+  build: { cssCodeSplit: false },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

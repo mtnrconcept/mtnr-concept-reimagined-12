@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import React, { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useUVMode } from "./UVModeContext";
 import { useTorchTouchDrag } from "@/hooks/useTorchTouchDrag";
@@ -28,8 +28,10 @@ export const useTorch = () => useContext(TorchContext);
 
 export function TorchProvider({ children }: { children: ReactNode }) {
   const [isTorchActive, setIsTorchActive] = useState(false);
-  const [mousePosition, setMousePosition] = useState<Position>(() => ({ x: window.innerWidth / 2, y: window.innerHeight / 2 }));
-  const [isMobile, setIsMobile] = useState(() => window.matchMedia("(pointer: coarse)").matches);
+  // The build and first client render must agree; viewport data is applied
+  // after hydration while both optional lighting effects are still off.
+  const [mousePosition, setMousePosition] = useState<Position>({ x: 0, y: 0 });
+  const [isMobile, setIsMobile] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef(mousePosition);
   const frameRef = useRef<number | null>(null);
@@ -38,6 +40,14 @@ export function TorchProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const media = window.matchMedia("(pointer: coarse)");
     const update = () => setIsMobile(media.matches);
+    const initialPosition = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    pointerRef.current = initialPosition;
+    // A lazy route can still be hydrating when this parent effect runs.
+    // Non-urgent context updates let React hydrate it before changing the tree.
+    startTransition(() => {
+      update();
+      setMousePosition(initialPosition);
+    });
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);

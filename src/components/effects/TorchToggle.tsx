@@ -19,9 +19,9 @@ export function TorchToggle() {
   const { pathname } = useLocation();
   const { isTorchActive, setIsTorchActive } = useTorch();
   const { uvMode, toggleUVMode } = useUVMode();
-  const [uvUnlocked, setUVUnlocked] = useState(hasVisitedArtists);
+  const [uvUnlocked, setUVUnlocked] = useState(false);
   useEffect(() => {
-    if (pathname === "/artists") setUVUnlocked(true);
+    if (pathname === "/artists" || hasVisitedArtists()) setUVUnlocked(true);
   }, [pathname]);
   const uvAvailable = uvMode || uvUnlocked || pathname === "/artists";
 

@@ -19,6 +19,26 @@ export default function Footer() {
           <div><h2>Sessions & collaborations</h2><a className="studio-footer__email" href={`mailto:${studioEmail}`}>{studioEmail} <ArrowUpRight size={14} aria-hidden="true" /></a><StudioLink to="/book" variant="ghost">Préparer une session</StudioLink></div>
         </div>
       </div>
+      <div className="studio-footer__directory">
+        <nav aria-label="Les prestations"><h2>Faire avancer ton son</h2><ul>
+          <li><Link to="/enregistrement">Enregistrement en studio à Genève</Link></li>
+          <li><Link to="/mixage">Mixage audio</Link></li>
+          <li><Link to="/mastering">Mastering single et EP</Link></li>
+          <li><Link to="/production-musicale">Production musicale</Link></li>
+        </ul></nav>
+        <nav aria-label="Les guides pratiques"><h2>Préparer ton projet</h2><ul>
+          <li><Link to="/guides/preparer-session-enregistrement">Ta première session</Link></li>
+          <li><Link to="/guides/exporter-pistes-mixage">Exporter tes pistes</Link></li>
+          <li><Link to="/guides/difference-mixage-mastering">Mixage ou mastering ?</Link></li>
+          <li><Link to="/guides/preparer-sortie-single-ep">Préparer une sortie</Link></li>
+        </ul></nav>
+        <nav aria-label="Informations sur le studio"><h2>Entrer dans la Cave</h2><ul>
+          <li><Link to="/a-propos">L’esprit MTNR</Link></li>
+          <li><Link to="/tarifs-studio">Tarifs et forfaits</Link></li>
+          <li><Link to="/faq">Questions fréquentes</Link></li>
+          <li><Link to="/contact">Genève · Accès sur rendez-vous</Link></li>
+        </ul></nav>
+      </div>
       <div className="studio-footer__end">© {new Date().getFullYear()} MTNR Concept <span>Enregistré sous terre. Pensé pour sortir.</span></div>
     </div>
   </footer>;

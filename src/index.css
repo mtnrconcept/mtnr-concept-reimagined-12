@@ -16,3 +16,6 @@
 
 /* MTNR Concept: tactile record sleeves, editorial layout and restrained depth. */
 @import './styles/studio-depth.css';
+
+/* Service pages, practical guides and the studio directory. */
+@import './styles/editorial.css';

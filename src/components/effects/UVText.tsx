@@ -4,6 +4,8 @@ import { useUVMode } from "./UVModeContext";
 import { cn } from "@/lib/utils";
 import { fitUVToMobileViewport } from "@/lib/uv-viewport";
 
+const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 type UVRevealOptions = {
   originalRef?: RefObject<HTMLElement>;
   containOnMobile?: boolean;
@@ -68,7 +70,7 @@ export function useUVReveal<T extends HTMLElement>(
     onRevealChange?.(illuminated);
   }, [enabled, radius, originalRef, containOnMobile, interactive, onRevealChange]);
 
-  useLayoutEffect(update, [update, pointer.x, pointer.y]);
+  useBrowserLayoutEffect(update, [update, pointer.x, pointer.y]);
 
   useEffect(() => {
     if (!enabled) return;

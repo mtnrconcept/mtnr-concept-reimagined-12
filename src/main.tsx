@@ -7,8 +7,14 @@ import './index.css'
 // Make sure React is available in the global scope for hooks
 window.React = React;
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!
+const app = (
   <React.StrictMode>
     <App />
-  </React.StrictMode>,
+  </React.StrictMode>
 )
+
+// Production ships the same React tree as HTML. Development still mounts into
+// the empty template, whose placeholder comment is not an element child.
+if (root.firstElementChild) ReactDOM.hydrateRoot(root, app)
+else ReactDOM.createRoot(root).render(app)

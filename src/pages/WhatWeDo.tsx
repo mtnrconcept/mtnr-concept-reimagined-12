@@ -12,25 +12,25 @@ import "@/styles/studio-lab.css";
 
 const services = [
   {
-    id: "recording", title: "Enregistrement", tag: "La prise", short: "REC", Icon: Mic2, accent: "#e5f04a",
+    id: "recording", path: "/enregistrement", title: "Enregistrement", tag: "La prise", short: "REC", Icon: Mic2, accent: "#e5f04a",
     desc: "Notre cabine traitée acoustiquement capture chaque nuance de ta voix ou instrument. Micro Neumann TLM 103, préamp Neve, monitoring précis.",
     features: ["Prise de son méticuleuse adaptée à ton style", "Support technique discret, on te laisse dans ta zone", "Sessions flexibles, pas de pression sur l’horloge", "Exports multiples pour travailler tes stems"],
     uvHidden: "ENREGISTREMENT CRYPTÉ", uvColor: "#4FA9FF",
   },
   {
-    id: "mixing", title: "Mixage", tag: "La matière", short: "MIX", Icon: SlidersHorizontal, accent: "#8fe6d1",
+    id: "mixing", path: "/mixage", title: "Mixage", tag: "La matière", short: "MIX", Icon: SlidersHorizontal, accent: "#8fe6d1",
     desc: "Ton son prend vie entre nos mains. On sculpte l’équilibre, on creuse la stéréo, on injecte la chaleur analogique.",
     features: ["Balance précise de chaque élément", "Traitement dynamique pour un impact maximum", "Spatialisation immersive", "Coloration vintage ou clarté hyper-moderne"],
     uvHidden: "MIXAGE SUBLIMINAL", uvColor: "#D2FF3F",
   },
   {
-    id: "mastering", title: "Mastering", tag: "Le dernier détail", short: "MASTER", Icon: AudioLines, accent: "#efe9cf",
+    id: "mastering", path: "/mastering", title: "Mastering", tag: "Le dernier détail", short: "MASTER", Icon: AudioLines, accent: "#efe9cf",
     desc: "L’étape finale qui donne toute sa dimension à ton mix. On optimise, on équilibre, on lui donne le volume et l’énergie nécessaires.",
     features: ["Loudness optimisé pour les plateformes de streaming", "Cohérence spectrale", "Équilibre tonal ciselé", "Conversion haute résolution"],
     uvHidden: "NIVEAU ULTIME", uvColor: "#00FFBB",
   },
   {
-    id: "production", title: "Production musicale", tag: "La création", short: "PROD", Icon: Music2, accent: "#efa778",
+    id: "production", path: "/production-musicale", title: "Production musicale", tag: "La création", short: "PROD", Icon: Music2, accent: "#efa778",
     desc: "On part de ton concept pour créer l’univers sonore qui t’appartient. Composition, arrangement, sound design : on donne forme à tes idées.",
     features: ["Création d’instrumentales sur mesure", "Co-écriture de morceaux", "Direction artistique complète", "Développement de ton identité sonore"],
     uvHidden: "CODES SOURCES", uvColor: "#D946EF",
@@ -101,7 +101,7 @@ export default function WhatWeDo() {
         <section className="lab-services studio-width" id="studio-prestations" aria-labelledby="studio-offers">
           <div className="lab-section-heading" data-reveal><div><p className="studio-kicker"><span>02 /</span> La chaîne du son</p><h2 id="studio-offers">De l’idée<br />à <em>l’impact.</em></h2></div><p>Quatre façons d’avancer.<br />Un accompagnement à la mesure de ton projet.</p></div>
           <div className="lab-services__grid">
-            {services.map(({ id, title, tag, short, Icon, accent, desc, features, uvHidden, uvColor }, i) => <article key={id} className="lab-service" id={`studio-${id}`} data-reveal style={{ "--service-accent": accent } as CSSProperties}>
+            {services.map(({ id, path, title, tag, short, Icon, accent, desc, features, uvHidden, uvColor }, i) => <article key={id} className="lab-service" id={`studio-${id}`} data-reveal style={{ "--service-accent": accent } as CSSProperties}>
               <div className="lab-service__plate" data-tilt>
                 <div className="lab-service__shell" aria-hidden="true"><span className="lab-service__shell-line" /><span className="lab-service__serial">MTNR / SIGNAL 0{i + 1}</span><div className="lab-service__icon"><Icon size={40} strokeWidth={1.2} /></div><div className="lab-service__wave">{[18,35,52,28,68,90,50,75,100,60,36,72,48,29,57,80,40,21].map((height,j) => <i key={j} style={{ height: `${height}%` }} />)}</div><span className="lab-service__short">{short}</span><span className="lab-service__bolt">+</span></div>
               </div>
@@ -109,7 +109,7 @@ export default function WhatWeDo() {
                 <p className="lab-service__eyebrow"><span>0{i + 1}</span> / {tag}</p><h3>{title}</h3>
                 <UVText text={desc} hiddenText={uvHidden} uvColor={uvColor} className="lab-service__description" textSize="lab-service__description-copy" />
                 <ul>{features.map(feature => <li key={feature}>{feature}</li>)}</ul>
-                <StudioLink to="/book" variant="text">Préparer une session</StudioLink>
+                <StudioLink to={path} variant="text">Découvrir la prestation</StudioLink>
               </div>
             </article>)}
           </div>

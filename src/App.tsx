@@ -7,6 +7,9 @@ import { TorchToggle, recordArtistsVisit } from "./components/effects/TorchToggl
 import Home from "./pages/Home"
 import Navbar from "./components/Navbar"
 import PageTransition from "./components/PageTransition"
+import SeoHead from "./components/SeoHead"
+import { getPageSeo } from "./lib/seo"
+import { editorialPages } from "./content/studio-pages"
 
 // The home page is ready immediately; booking, video and form dependencies only
 // load when their routes are opened. UV secrets are an opt-in enhancement.
@@ -15,15 +18,9 @@ const Contact = lazy(() => import("./pages/Contact"))
 const WhatWeDo = lazy(() => import("./pages/WhatWeDo"))
 const Book = lazy(() => import("./pages/Book"))
 const NotFound = lazy(() => import("./pages/NotFound"))
+const EditorialPage = lazy(() => import("./pages/EditorialPage"))
+const Guides = lazy(() => import("./pages/Guides"))
 const UVPageSecrets = lazy(() => import("./components/effects/UVPageSecrets"))
-
-const routeNames: Record<string, string> = {
-  "/": "Studio indépendant · Genève / France",
-  "/what-we-do": "Le studio et les prestations",
-  "/artists": "Les artistes de la Cave",
-  "/contact": "Contacter le studio",
-  "/book": "Préparer une session",
-}
 
 function RoutePending() {
   return <main id="main-content" className="studio-route-pending" aria-busy="true"
@@ -62,14 +59,14 @@ function OptionalUVLayer() {
 
 function AppContent() {
   const location = useLocation()
-  const pageName = routeNames[location.pathname] ?? "Page introuvable"
+  const pageName = getPageSeo(location.pathname).title
 
   useEffect(() => {
     recordArtistsVisit(location.pathname)
-    document.title = `MTNR Studio | ${pageName}`
-  }, [location.pathname, pageName])
+  }, [location.pathname])
 
   return <>
+    <SeoHead />
     <div className="app-container">
       <Navbar />
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{pageName}</div>
@@ -78,11 +75,13 @@ function AppContent() {
           <RouteErrorBoundary key={location.pathname}>
             <Suspense fallback={<RoutePending />}>
               <Routes location={location}>
-                <Route path="/" element={<Home />} />
-                <Route path="/what-we-do" element={<WhatWeDo />} />
-                <Route path="/artists" element={<Artists />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/book" element={<Book />} />
+                <Route caseSensitive path="/" element={<Home />} />
+                <Route caseSensitive path="/what-we-do" element={<WhatWeDo />} />
+                <Route caseSensitive path="/artists" element={<Artists />} />
+                <Route caseSensitive path="/contact" element={<Contact />} />
+                <Route caseSensitive path="/book" element={<Book />} />
+                <Route caseSensitive path="/guides" element={<Guides />} />
+                {editorialPages.map(page => <Route caseSensitive key={page.path} path={page.path} element={<EditorialPage page={page} />} />)}
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
@@ -95,12 +94,15 @@ function AppContent() {
   </>
 }
 
-const App = () => <MotionConfig reducedMotion="user">
+/** Shared tree: the build supplies StaticRouter; the browser supplies BrowserRouter. */
+export const AppShell = () => <MotionConfig reducedMotion="user">
   <UVModeProvider>
     <TorchProvider>
-      <BrowserRouter><AppContent /></BrowserRouter>
+      <AppContent />
     </TorchProvider>
   </UVModeProvider>
 </MotionConfig>
+
+const App = () => <BrowserRouter><AppShell /></BrowserRouter>
 
 export default App

@@ -4,5 +4,6 @@ export const studioNav = [
   { name: "Accueil", path: "/" },
   { name: "Le studio", path: "/what-we-do" },
   { name: "Artistes", path: "/artists" },
+  { name: "Guides", path: "/guides" },
   { name: "Contact", path: "/contact" },
 ] as const;

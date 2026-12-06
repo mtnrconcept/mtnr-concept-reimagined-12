@@ -1,10 +1,11 @@
 import { StudioSymbol } from "@/components/studio/StudioSymbol";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Check, Clock3, Mail, Pause, Play } from "lucide-react";
 import Footer from "@/components/Footer";
 import { SessionPass } from "@/components/studio/SessionPass";
 import { studioEmail } from "@/lib/studio-brand";
+import { offerPriceLabel, studioOffers } from "@/lib/studio-pricing";
 import { useStudioMotion } from "@/hooks/useStudioMotion";
 import { useAmbientMotion } from "@/hooks/useAmbientMotion";
 import "@/styles/booking-depth.css";
@@ -22,14 +23,14 @@ type ExtraService = "mixage" | "mastering";
 type BookingValues = {
   blaze: string; email: string; service: Service | ""; duration: number;
   description: string; trackCount: string; additionalServices: ExtraService[];
-  urgentDelivery: boolean; extraRevisions: boolean;
+  urgentDelivery: boolean; extraRevisions: boolean; offerId: string;
 };
 type FieldName = "blaze" | "email" | "service" | "description" | "duration" | "trackCount";
 type Errors = Partial<Record<FieldName, string>>;
 const extraLabels: Record<ExtraService, string> = { mixage: "Mixage", mastering: "Mastering" };
 const initialValues: BookingValues = {
   blaze: "", email: "", service: "", duration: 60, description: "", trackCount: "1",
-  additionalServices: [], urgentDelivery: false, extraRevisions: false,
+  additionalServices: [], urgentDelivery: false, extraRevisions: false, offerId: "",
 };
 
 function validateIdentity(values: BookingValues): Errors {
@@ -45,6 +46,7 @@ function validateProject(values: BookingValues): Errors {
   const errors: Errors = {};
   const tracks = Number(values.trackCount);
   if (!Number.isInteger(values.duration) || values.duration < 30 || values.duration > 240 || values.duration % 15 !== 0) errors.duration = "Choisis une durée de 30 à 240 minutes, par pas de 15 minutes.";
+  if (values.service === "recording" && values.duration < 120) errors.duration = "Les sessions d’enregistrement commencent à 2 heures.";
   if (values.service === "recording" && (!values.trackCount.trim() || !Number.isSafeInteger(tracks) || tracks < 1)) errors.trackCount = "Indique un nombre entier de morceaux, au moins 1.";
   if (values.description.trim().length < 10) errors.description = "Décris ton projet en au moins 10 caractères.";
   else if (values.description.length > 1200) errors.description = "Ton message peut contenir au maximum 1 200 caractères.";
@@ -57,7 +59,10 @@ function durationLabel(minutes: number) {
 }
 function draftBody(values: BookingValues) {
   const extras = values.additionalServices.filter(value => value !== values.service);
+  const offer = studioOffers.find(item => item.id === values.offerId);
   const details = [
+    offer ? `Offre repérée : ${offer.name} — ${offerPriceLabel(offer)}` : "",
+    offer ? `Périmètre : ${offer.scope.join(" ")}` : "",
     `Nom / blaze : ${values.blaze.trim()}`, `Adresse e-mail : ${values.email.trim()}`,
     `Prestation : ${services.find(service => service.value === values.service)?.label ?? "À préciser"}`,
     `Durée estimée : ${values.duration} minutes`,
@@ -70,6 +75,7 @@ function draftBody(values: BookingValues) {
 }
 
 export default function Book() {
+  const { search } = useLocation();
   const [paused, setPaused] = useState(false);
   const ambientRef = useAmbientMotion<HTMLDivElement>({ paused });
   const motionRef = useStudioMotion<HTMLDivElement>();
@@ -80,6 +86,18 @@ export default function Book() {
   const [errors, setErrors] = useState<Errors>({});
   const [announcement, setAnnouncement] = useState("");
   const [draftPrepared, setDraftPrepared] = useState(false);
+  const selectedOffer = studioOffers.find(offer => offer.id === values.offerId);
+
+  // Read the offer after hydration: a shared /book.html remains identical on the first render.
+  useEffect(() => {
+    const offerId = new URLSearchParams(search).get("offre");
+    const offer = studioOffers.find(item => item.id === offerId);
+    if (!offer) return;
+    setValues(current => ({
+      ...current, offerId: offer.id, service: offer.bookingService, duration: offer.duration,
+      additionalServices: offer.id === "single" ? ["mixage", "mastering"] : [],
+    }));
+  }, [search]);
 
   useEffect(() => {
     const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
@@ -102,7 +120,7 @@ export default function Book() {
     if (name in errors) setErrors(current => ({ ...current, [name]: undefined }));
   }
   function changeService(service: BookingValues["service"]) {
-    setValues(current => ({ ...current, service, additionalServices: current.additionalServices.filter(extra => extra !== service) }));
+    setValues(current => ({ ...current, service, offerId: "", duration: service === "recording" ? Math.max(120, current.duration) : current.duration, additionalServices: current.additionalServices.filter(extra => extra !== service) }));
     setErrors(current => ({ ...current, service: undefined }));
     setDraftPrepared(false);
   }
@@ -174,7 +192,7 @@ export default function Book() {
               <div className="booking-field"><label htmlFor="booking-service">Prestation principale <span>*</span></label><select id="booking-service" name="service" required value={values.service} onChange={event => changeService(event.target.value as BookingValues["service"])} aria-invalid={Boolean(errors.service)} aria-describedby={`booking-service-help${errors.service ? " booking-service-error" : ""}`}><option value="">Choisir une prestation</option>{services.map(service => <option key={service.value} value={service.value}>{service.label}</option>)}</select><p className="booking-field-help" id="booking-service-help">Tu pourras ajouter le mixage ou le mastering à l’étape suivante.</p>{fieldError("service")}</div>
               <div className="booking-form-actions booking-form-actions--next"><span>* Champs obligatoires</span><button type="submit" className="studio-button studio-button--primary">Parler de mon projet <ArrowRight size={17} aria-hidden="true" /></button></div>
             </div> : <div className="booking-fields">
-              <div className="booking-field booking-duration"><div className="booking-duration__heading"><label htmlFor="booking-duration"><Clock3 size={17} aria-hidden="true" /> Durée estimée <span>*</span></label><output htmlFor="booking-duration">{durationLabel(values.duration)}</output></div><input id="booking-duration" name="duration" type="range" min={30} max={240} step={15} value={values.duration} onChange={event => updateValue("duration", Number(event.target.value))} aria-valuetext={`${values.duration} minutes`} aria-invalid={Boolean(errors.duration)} aria-describedby={`booking-duration-help${errors.duration ? " booking-duration-error" : ""}`} /><div className="booking-duration__scale"><span>30 min</span><span>2 h</span><span>4 h</span></div><p className="booking-field-help" id="booking-duration-help">Une estimation pour démarrer la discussion. De 30 min à 4 h, par pas de 15 min.</p>{fieldError("duration")}</div>
+              <div className="booking-field booking-duration"><div className="booking-duration__heading"><label htmlFor="booking-duration"><Clock3 size={17} aria-hidden="true" /> Durée estimée <span>*</span></label><output htmlFor="booking-duration">{durationLabel(values.duration)}</output></div><input id="booking-duration" name="duration" type="range" min={values.service === "recording" ? 120 : 30} max={240} step={15} value={values.duration} onChange={event => updateValue("duration", Number(event.target.value))} aria-valuetext={`${values.duration} minutes`} aria-invalid={Boolean(errors.duration)} aria-describedby={`booking-duration-help${errors.duration ? " booking-duration-error" : ""}`} /><div className="booking-duration__scale"><span>{values.service === "recording" ? "2 h" : "30 min"}</span><span>{values.service === "recording" ? "3 h" : "2 h"}</span><span>4 h</span></div><p className="booking-field-help" id="booking-duration-help">Une estimation pour démarrer la discussion. {values.service === "recording" ? "De 2 à 4 h" : "De 30 min à 4 h"}, par pas de 15 min.</p>{fieldError("duration")}</div>
               {values.service === "recording" && <div className="booking-field booking-track-count"><label htmlFor="booking-trackCount">Nombre de morceaux à enregistrer <span>*</span></label><input id="booking-trackCount" name="trackCount" type="number" inputMode="numeric" min={1} step={1} required value={values.trackCount} onChange={event => updateValue("trackCount", event.target.value)} aria-invalid={Boolean(errors.trackCount)} aria-describedby={errors.trackCount ? "booking-trackCount-error" : undefined} />{fieldError("trackCount")}</div>}
               <fieldset className="booking-options"><legend>Les petits plus <span>Facultatif</span></legend><p>Indique tes besoins. Les modalités seront confirmées avec le studio.</p><div>
                 {values.service !== "mixage" && <label><input type="checkbox" name="additionalServices" value="mixage" checked={extras.includes("mixage")} onChange={event => toggleExtra("mixage", event.target.checked)} /><span>Mixage en complément</span></label>}
@@ -187,6 +205,8 @@ export default function Book() {
               <div className="booking-form-actions"><button type="button" className="booking-back" onClick={goBack}><ArrowLeft size={16} aria-hidden="true" /> Retour</button><button type="submit" className="studio-button studio-button--primary">Ouvrir mon application e-mail <Mail size={17} aria-hidden="true" /></button></div>
               {draftPrepared && <div className="booking-draft-status" role="status"><Mail size={21} aria-hidden="true" /><div><strong>Le brouillon est prêt.</strong><p>Si ton application e-mail s’est ouverte, relis puis envoie ta demande. Le site n’a rien envoyé et aucun créneau n’est confirmé.</p></div></div>}
             </div>}
+            {selectedOffer && <div className="booking-offer-note"><strong>{selectedOffer.name} · {offerPriceLabel(selectedOffer)}</strong><p>{selectedOffer.scope[0]} Les modalités et le total seront confirmés avant le travail.</p><Link to="/tarifs-studio">Relire le périmètre de l’offre</Link></div>}
+            <p className="booking-field-help">Les sessions d’enregistrement commencent à 2 h. <Link to="/tarifs-studio">Consulter les tarifs et forfaits.</Link></p>
             <p id="booking-draft-note" className="booking-draft-note"><Mail size={15} aria-hidden="true" /><span>Ce formulaire prépare un brouillon dans ton application e-mail. Tu gardes la main sur son envoi.</span></p>
           </form>
         </div>
